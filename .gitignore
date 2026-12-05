@@ -1,0 +1,11 @@
+# local Python env (arena-matched: Python 3.11.16, chess 1.11.2, numpy 2.4.4)
+.venv/
+__pycache__/
+*.pyc
+# official kit: a separate pristine clone with its own .git
+starter-kit/
+# bulky outputs: keep summaries, not raw logs/zips
+results/raw/
+*.pgn
+*.zip
+submission.zip
