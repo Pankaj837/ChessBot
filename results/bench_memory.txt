@@ -1,0 +1,4 @@
+dict int->tuple(depth,score,flag,Move)       124.4 B/entry  build     93 ms  full gc   14.3 ms  gen0 gc  0.01 ms  -> 1M entries ~   119 MB
+dict int->tuple(depth,score,flag,int move)   152.2 B/entry  build    614 ms  full gc    8.0 ms  gen0 gc  0.00 ms  -> 1M entries ~   145 MB
+dict int->int (packed fields)                 84.4 B/entry  build    316 ms  full gc    2.9 ms  gen0 gc  0.00 ms  -> 1M entries ~    81 MB
+2 x array('q') slots (key, packed data)       17.0 B/entry  build     80 ms  full gc    2.6 ms  gen0 gc  0.00 ms  -> 1M entries ~    16 MB

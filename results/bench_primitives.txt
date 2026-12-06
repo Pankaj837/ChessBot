@@ -1,0 +1,25 @@
+python 3.11.16, chess 1.11.2, 60 positions, avg 27.2 legal moves
+list(legal_moves)                               135.13 us/call
+list(generate_pseudo_legal_moves)                96.29 us/call
+list(generate_legal_captures)                    69.29 us/call
+push+pop (per move)                              14.20 us/call
+push + list(legal_moves) + pop (per child)      136.01 us/call
+is_check                                          3.31 us/call
+gives_check (per move)                           18.41 us/call
+is_capture (per move)                             0.31 us/call
+piece_type_at (per move)                          0.17 us/call
+_transposition_key()                              0.49 us/call
+hash(_transposition_key())                        0.67 us/call
+polyglot.zobrist_hash                            19.17 us/call
+copy(stack=False)                                 2.10 us/call
+copy() with stack                                72.36 us/call
+is_repetition(2) (history ~16-50 plies)           1.87 us/call
+outcome()                                        14.32 us/call
+is_checkmate()                                    2.17 us/call
+any(generate_legal_moves)                        10.27 us/call
+is_insufficient_material()                        1.02 us/call
+material via pieces_mask+bit_count (both)         3.15 us/call
+scan all pieces via lsb loop                      5.16 us/call
+piece_map()                                      21.56 us/call
+attacks_mask for every piece                      7.36 us/call
+attackers_mask on both kings                      2.90 us/call

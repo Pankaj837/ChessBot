@@ -1,0 +1,6 @@
+budget 0.15s staged=False: avg depth 3.73 (min 3, max 5), 45071 nodes/s
+budget 0.15s staged=True: avg depth 3.23 (min 2, max 5), 15564 nodes/s
+budget 0.35s staged=False: avg depth 3.53 (min 3, max 4), 12856 nodes/s
+budget 0.35s staged=True: avg depth 3.93 (min 3, max 6), 26131 nodes/s
+budget 0.75s staged=False: avg depth 4.23 (min 3, max 5), 17243 nodes/s
+budget 0.75s staged=True: avg depth 4.50 (min 3, max 6), 16078 nodes/s
