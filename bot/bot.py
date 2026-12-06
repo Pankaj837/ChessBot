@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v0-safe  (baseline: guaranteed-legal, never-late; simple search)
+Version: v1-dev  (M1: quiescence search)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -31,10 +31,14 @@ PER_PLY_MARGIN = 0.0001     # ... minus this per ply of game history (board rebu
 COLD_START_MARGIN = 0.15    # extra fraction held back on the first move of a process
 SOFT_FRACTION = 0.45        # do not START a new depth after this share of the budget
 MAX_DEPTH = 64
+MAX_PLY = 96                # hard cap on recursion (search + quiescence)
 
 MATE = 30000                # score of "checkmate now"; mate in n plies = MATE - n
 INF = 10 ** 6
 PIECE_VALUE = (0, 100, 300, 315, 500, 900, 0)   # none, P, N, B, R, Q, K (our own round numbers)
+
+PROMOTION_SQUARES = chess.BB_RANK_1 | chess.BB_RANK_8
+PROMOTION_RANKS = chess.BB_RANK_2 | chess.BB_RANK_7   # pawns one step from promoting (either colour)
 
 TELEMETRY = os.environ.get("CBOT_TELEMETRY") == "1"   # set only by our own test tools
 
@@ -105,15 +109,56 @@ class Searcher:
                 return outcome_score(board, ply)
         if ply > 0 and self.is_drawn(board):
             return 0
+        if depth <= 0:
+            return self.quiesce(board, alpha, beta, ply)
         moves = list(board.legal_moves)
         if not moves:
             return outcome_score(board, ply)
-        if depth <= 0:
-            return material_balance(board)
         best = -INF
         for move in self.order_moves(board, moves):
             board.push(move)
             score = -self.negamax(board, depth - 1, -beta, -alpha, ply + 1)
+            board.pop()
+            if score > best:
+                best = score
+                if score > alpha:
+                    alpha = score
+                    if alpha >= beta:
+                        break
+        return best
+
+    def quiesce(self, board, alpha, beta, ply):
+        """Quiescence: at the horizon, keep playing captures (and promotions) until the
+        position is quiet, so the evaluation is never taken in the middle of an exchange.
+        'Stand pat': the side to move may decline all captures, so the static eval is a
+        lower bound. In check there is no standing pat: every evasion is searched."""
+        self.nodes += 1
+        if time.perf_counter() > self.deadline:
+            raise OutOfTime
+        if self.strict_rules or board.is_variant_end():
+            if board.outcome() is not None:
+                return outcome_score(board, ply)
+        if board.is_check():
+            moves = list(board.legal_moves)
+            if not moves:
+                return outcome_score(board, ply)
+            best = -INF
+        else:
+            best = material_balance(board)
+            if best >= beta or ply >= MAX_PLY:
+                return best
+            if best > alpha:
+                alpha = best
+            moves = list(board.generate_legal_captures())
+            pawns = board.pieces_mask(chess.PAWN, board.turn)
+            if pawns & PROMOTION_RANKS:   # non-capturing promotions are tactical too
+                moves += [m for m in board.generate_legal_moves(pawns, PROMOTION_SQUARES)
+                          if m.promotion and not board.is_capture(m)]
+            if not moves:
+                return best
+        for move in self.order_moves(board, moves):
+            board.push(move)
+            score = -self.quiesce(board, -beta, -alpha, ply + 1)
             board.pop()
             if score > best:
                 best = score

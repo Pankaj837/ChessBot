@@ -37,16 +37,16 @@ SF_EXE = next((ROOT / "tools" / "ext").rglob("stockfish*.exe"), None) if (ROOT /
 
 
 def _telemetry(path):
-    depths, nodes, secs = [], 0, 0.0
+    depths, nodes, secs, smax = [], 0, 0.0, 0.0
     try:
         for line in open(path, encoding="utf-8", errors="replace"):
             if line.startswith("#T "):
                 p = line.split()
-                depths.append(int(p[1])); nodes += int(p[2]); secs += float(p[3])
+                depths.append(int(p[1])); nodes += int(p[2]); secs += float(p[3]); smax = max(smax, float(p[3]))
     except OSError:
         pass
     return {"moves": len(depths), "depth": sum(depths) / len(depths) if depths else 0.0,
-            "nps": nodes / secs if secs > 0 else 0.0}
+            "nps": nodes / secs if secs > 0 else 0.0, "inner_max": smax}
 
 
 def play_one(job):
@@ -128,7 +128,7 @@ def main():
     out = ROOT / "results" / "raw" / f"{tag}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    games, t0 = [], time.time()
+    games, t0, voids = [], time.time(), 0
     with open(out, "w", encoding="utf-8") as f, ProcessPoolExecutor(args.workers) as ex:
         pending = {ex.submit(play_one, j) for j in jobs}
         stop = False
@@ -155,7 +155,8 @@ def main():
     def tel(k):
         ts = [g[k] for g in games if g[k]["moves"]]
         if not ts: return "-"
-        return f"d{sum(t['depth'] for t in ts) / len(ts):.1f}/{sum(t['nps'] for t in ts) / len(ts) / 1000:.1f}knps"
+        return (f"d{sum(t['depth'] for t in ts) / len(ts):.1f}/{sum(t['nps'] for t in ts) / len(ts) / 1000:.1f}knps"
+                f"/inner{max(t.get('inner_max', 0) for t in ts):.3f}")
     plies = sum(g["plies"] for g in games) / max(1, len(games))
     reasons = {}
     for g in games:
@@ -163,7 +164,7 @@ def main():
     top = ", ".join(f"{k}:{v}" for k, v in sorted(reasons.items(), key=lambda kv: -kv[1])[:4])
     print(f"{Path(a).stem} vs {Path(b).stem} @{args.time}s: {fmt(s)} | fails A{fa or ''} B{fb or ''} | "
           f"maxT A {mta:.3f} B {mtb:.3f} | A {tel('tel_a')} B {tel('tel_b')} | avg {plies:.0f} plies | {top} | "
-          f"{time.time() - t0:.0f}s seed {seed} -> {out.relative_to(ROOT)}")
+          f"void {voids} | {time.time() - t0:.0f}s seed {seed} -> {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
