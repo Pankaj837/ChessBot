@@ -1,0 +1,1 @@
+cand_m6 vs v1 @0.25s: 518 games  +251 =75 -192  score 55.7%  Elo +40 [+12,+68]  LLR +2.92 - | fails A{'timeout': 5} B{'timeout': 10} | maxT A 0.218 B 0.193 | A d2.3/8.2knps/inner0.170 B d2.1/9.1knps/inner0.164 | avg 113 plies | checkmate:428, 200-ply limit:37, threefold repetition:25, timeout (White):8 | void 0 | 1313s seed 718272552 -> results\raw\M6_vs_v1.jsonl

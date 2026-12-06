@@ -107,7 +107,7 @@ def main():
     ap.add_argument("a"); ap.add_argument("b")
     ap.add_argument("--games", type=int, default=100)
     ap.add_argument("--time", type=float, default=0.25)
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--variant", default="standard")
     ap.add_argument("--sprt", action="store_true", help="stop early when SPRT(elo0, elo1) decides")

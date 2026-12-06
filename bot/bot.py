@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v6-dev  (v1 + M6: reverse futility, futility and delta pruning)
+Version: v7-dev  (v1 + M6 frontier pruning + M7a pawn structure, bishop pair, rook files, mop-up)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -165,25 +165,122 @@ def _build_tables():
 
 TABLE_MG, TABLE_EG = _build_tables()
 
+# --- extra evaluation terms (mg, eg) ------------------------------------------
+BISHOP_PAIR = (28, 48)
+DOUBLED_PAWN = (-8, -18)            # per extra pawn on a file
+ISOLATED_PAWN = (-10, -12)          # no friendly pawn on a neighbouring file
+PASSED_PAWN_MG = (0, 2, 6, 12, 24, 42, 70, 0)       # by rank, from the pawn's own side
+PASSED_PAWN_EG = (0, 8, 14, 26, 46, 78, 120, 0)
+ROOK_OPEN_FILE = (22, 10)
+ROOK_HALF_OPEN_FILE = (10, 6)
+MOPUP_EDGE = 10                     # winning side: push the lone king to the edge ...
+MOPUP_CLOSE = 4                     # ... and bring our own king close
+
+FILE_MASKS = [chess.BB_FILES[f] for f in range(8)]
+NEIGHBOUR_FILES = [(FILE_MASKS[f - 1] if f > 0 else 0) | (FILE_MASKS[f + 1] if f < 7 else 0) for f in range(8)]
+
+
+def _front_spans():
+    """PASSED_SPAN[colour][sq]: squares in front of a pawn on its own and neighbouring files."""
+    spans = [[0] * 64 for _ in range(2)]
+    for sq in range(64):
+        f, r = chess.square_file(sq), chess.square_rank(sq)
+        files = FILE_MASKS[f] | NEIGHBOUR_FILES[f]
+        ahead_white = sum(chess.BB_RANKS[x] for x in range(r + 1, 8))
+        ahead_black = sum(chess.BB_RANKS[x] for x in range(0, r))
+        spans[chess.WHITE][sq] = files & ahead_white
+        spans[chess.BLACK][sq] = files & ahead_black
+    return spans
+
+
+PASSED_SPAN = _front_spans()
+PAWN_CACHE = {}                     # (white pawns, black pawns) -> (mg, eg) pawn-structure score
+PAWN_CACHE_MAX = 60_000
+
+
+def pawn_structure(white_pawns, black_pawns):
+    """Doubled, isolated and passed pawns for both sides (White minus Black). Cached."""
+    key = (white_pawns, black_pawns)
+    cached = PAWN_CACHE.get(key)
+    if cached is not None:
+        return cached
+    mg = eg = 0
+    for colour, sign, own, enemy in ((chess.WHITE, 1, white_pawns, black_pawns),
+                                     (chess.BLACK, -1, black_pawns, white_pawns)):
+        for f in range(8):
+            count = (own & FILE_MASKS[f]).bit_count()
+            if count > 1:
+                mg += sign * DOUBLED_PAWN[0] * (count - 1)
+                eg += sign * DOUBLED_PAWN[1] * (count - 1)
+            if count and not own & NEIGHBOUR_FILES[f]:
+                mg += sign * ISOLATED_PAWN[0] * count
+                eg += sign * ISOLATED_PAWN[1] * count
+        bits = own
+        while bits:
+            low = bits & -bits
+            sq = low.bit_length() - 1
+            bits ^= low
+            if not enemy & PASSED_SPAN[colour][sq]:
+                rank = chess.square_rank(sq) if colour == chess.WHITE else 7 - chess.square_rank(sq)
+                mg += sign * PASSED_PAWN_MG[rank]
+                eg += sign * PASSED_PAWN_EG[rank]
+    if len(PAWN_CACHE) > PAWN_CACHE_MAX:
+        PAWN_CACHE.clear()
+    PAWN_CACHE[key] = (mg, eg)
+    return mg, eg
+
 
 def evaluate(board):
+    pawns = board.pawns
+    kings = board.kings
+    white_pawns = pawns & board.occupied_co[chess.WHITE]
+    black_pawns = pawns & board.occupied_co[chess.BLACK]
     mg = eg = phase = 0
+    non_pawn = [0, 0]                         # non-pawn material per colour (for mop-up)
     for colour, sign in ((chess.WHITE, 1), (chess.BLACK, -1)):
         own = board.occupied_co[colour]
+        own_pawns = white_pawns if colour == chess.WHITE else black_pawns
         table_mg, table_eg = TABLE_MG[colour], TABLE_EG[colour]
         for kind in (1, 2, 3, 4, 5, 6):
             bits = board.pieces_mask(kind, colour) & own
             if not bits:
                 continue
-            phase += PHASE_WEIGHT[kind] * bits.bit_count()
+            count = bits.bit_count()
+            phase += PHASE_WEIGHT[kind] * count
+            if kind != chess.PAWN and kind != chess.KING:
+                non_pawn[colour] += MATERIAL_EG[kind] * count
+            if kind == chess.BISHOP and count >= 2:
+                mg += sign * BISHOP_PAIR[0]
+                eg += sign * BISHOP_PAIR[1]
             square_mg, square_eg = table_mg[kind], table_eg[kind]
             while bits:
                 low = bits & -bits
                 square = low.bit_length() - 1
+                bits ^= low
                 mg += sign * square_mg[square]
                 eg += sign * square_eg[square]
-                bits ^= low
+                if kind == chess.ROOK:
+                    file_mask = FILE_MASKS[square & 7]
+                    if not pawns & file_mask:
+                        mg += sign * ROOK_OPEN_FILE[0]
+                        eg += sign * ROOK_OPEN_FILE[1]
+                    elif not own_pawns & file_mask:
+                        mg += sign * ROOK_HALF_OPEN_FILE[0]
+                        eg += sign * ROOK_HALF_OPEN_FILE[1]
+    pawn_mg, pawn_eg = pawn_structure(white_pawns, black_pawns)
+    mg += pawn_mg
+    eg += pawn_eg
     phase = min(phase, PHASE_TOTAL)
+    # mop-up: a big material lead with few pieces left -> drive the losing king to the edge
+    if phase <= 8 and kings:
+        lead = non_pawn[chess.WHITE] - non_pawn[chess.BLACK]
+        if abs(lead) >= 400:
+            winner = chess.WHITE if lead > 0 else chess.BLACK
+            win_king = board.king(winner)
+            lose_king = board.king(not winner)
+            if win_king is not None and lose_king is not None and not pawns & board.occupied_co[not winner]:
+                bonus = MOPUP_EDGE * _centre_distance(lose_king) + MOPUP_CLOSE * (7 - chess.square_distance(win_king, lose_king))
+                eg += bonus if winner == chess.WHITE else -bonus
     blended = mg * phase + eg * (PHASE_TOTAL - phase)
     # divide rounding toward zero, so White and Black are treated exactly alike
     score = blended // PHASE_TOTAL if blended >= 0 else -(-blended // PHASE_TOTAL)
