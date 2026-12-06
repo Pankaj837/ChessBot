@@ -9,3 +9,6 @@ results/raw/
 *.pgn
 *.zip
 submission.zip
+# external practice-only tools and reference sources (never part of bot.py)
+tools/ext/
+tools/ref/
