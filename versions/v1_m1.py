@@ -233,6 +233,7 @@ def get_move(board: chess.Board, time_limit: float) -> chess.Move:
         budget = max(budget, 0.25 * time_limit)
         deadline = start + budget
         move, depth = ENGINE.think(board, legal, deadline, start + SOFT_FRACTION * budget)
+        ENGINE.last_depth = depth
         if move in legal:
             choice = move
         if TELEMETRY:

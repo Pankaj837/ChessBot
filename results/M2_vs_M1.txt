@@ -1,0 +1,1 @@
+cand_m2 vs v1_m1 @0.25s: 17 games  +0 =17 -0  score 50.0%  Elo -0 [-5,+5]  LLR -33.06 H0 (not better) | fails A B | maxT A 0.162 B 0.171 | A d3.8/51.7knps/inner0.145 B d3.3/38.0knps/inner0.170 | avg 13 plies | threefold repetition:17 | void 0 | 9s seed 130154315 -> results\raw\M2_vs_M1.jsonl

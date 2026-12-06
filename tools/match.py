@@ -37,16 +37,16 @@ SF_EXE = next((ROOT / "tools" / "ext").rglob("stockfish*.exe"), None) if (ROOT /
 
 
 def _telemetry(path):
-    depths, nodes, secs, smax = [], 0, 0.0, 0.0
+    depths, nodes, secs, smax, inner = [], 0, 0.0, 0.0, []
     try:
         for line in open(path, encoding="utf-8", errors="replace"):
             if line.startswith("#T "):
                 p = line.split()
-                depths.append(int(p[1])); nodes += int(p[2]); secs += float(p[3]); smax = max(smax, float(p[3]))
+                depths.append(int(p[1])); nodes += int(p[2]); secs += float(p[3]); smax = max(smax, float(p[3])); inner.append(round(float(p[3]), 4))
     except OSError:
         pass
     return {"moves": len(depths), "depth": sum(depths) / len(depths) if depths else 0.0,
-            "nps": nodes / secs if secs > 0 else 0.0, "inner_max": smax}
+            "nps": nodes / secs if secs > 0 else 0.0, "inner_max": smax, "inner": inner}
 
 
 def play_one(job):
@@ -69,6 +69,7 @@ def play_one(job):
         rec = {"i": i, "pair": pair, "pid": pid, "a_white": a_white, "result": r.result, "reason": r.reason,
                "plies": r.plies, "score_a": r.score_for(a_white), "maxt_a": max(ta, default=0.0),
                "maxt_b": max(tb, default=0.0), "tel_a": _telemetry(tmp / "a.err"), "tel_b": _telemetry(tmp / "b.err"),
+               "times_a": [round(x, 4) for x in ta], "times_b": [round(x, 4) for x in tb],
                "error": r.error.strip().splitlines()[-1][:300] if r.error else "", "wall": time.time() - t0}
         if r.error:  # keep the full error text for diagnosis
             rec["error_full"] = r.error[-2000:]

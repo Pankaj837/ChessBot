@@ -1,0 +1,1 @@
+cand_m234 vs v1_m1 @0.25s: 93 games  +65 =24 -4  score 82.8%  Elo +271 [+211,+347]  LLR +11.53 H1 (better) | fails A B | maxT A 0.169 B 0.199 | A d1.9/8.9knps/inner0.167 B d2.4/11.3knps/inner0.198 | avg 127 plies | checkmate:69, 200-ply limit:21, 50-move rule:1, stalemate:1 | void 0 | 293s seed 42395156 -> results\raw\M234_vs_M1.jsonl

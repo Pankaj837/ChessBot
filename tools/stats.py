@@ -28,6 +28,10 @@ def pair_scores(games):
     return [sum(v) / 2.0 for v in pairs.values() if len(v) == 2]
 
 
+MIN_PAIRS = 40          # no SPRT verdict before this many complete game pairs
+VAR_FLOOR = 0.01        # per-pair variance floor (all-draw samples must not look certain)
+
+
 def summarize(games, elo0=0.0, elo1=20.0, alpha=0.05, beta=0.05):
     """Returns a dict: n, w, d, l, score, elo, elo_lo, elo_hi, llr, verdict."""
     w = sum(1 for g in games if g["score_a"] == 1.0)
@@ -40,7 +44,7 @@ def summarize(games, elo0=0.0, elo1=20.0, alpha=0.05, beta=0.05):
     if len(ps) >= 2:
         m = sum(ps) / len(ps)
         var = sum((x - m) ** 2 for x in ps) / (len(ps) - 1)
-        var = max(var, 1e-4)
+        var = max(var, VAR_FLOOR)
         se = math.sqrt(var / len(ps))
         out["elo"] = elo_from_score(m)
         out["elo_lo"] = elo_from_score(m - 1.96 * se)
@@ -49,7 +53,8 @@ def summarize(games, elo0=0.0, elo1=20.0, alpha=0.05, beta=0.05):
         s0, s1 = score_from_elo(elo0), score_from_elo(elo1)
         out["llr"] = len(ps) * (s1 - s0) * (2 * m - s0 - s1) / (2 * var)
         lo, hi = math.log(beta / (1 - alpha)), math.log((1 - beta) / alpha)
-        out["verdict"] = "H1 (better)" if out["llr"] >= hi else ("H0 (not better)" if out["llr"] <= lo else "-")
+        if len(ps) >= MIN_PAIRS:
+            out["verdict"] = "H1 (better)" if out["llr"] >= hi else ("H0 (not better)" if out["llr"] <= lo else "-")
         out["bounds"] = (lo, hi)
     return out
 
