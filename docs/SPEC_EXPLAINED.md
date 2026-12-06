@@ -194,3 +194,21 @@ The prompt's Part A matches the PDF; I found **no conflict between them**. Insid
 - Workspace: `C:\Users\panka\Desktop\ChessBot`. System Python is 3.14 (no python-chess), so we created **`.venv` with Python 3.11.16 + chess 1.11.2 + numpy 2.4.4** via `uv`. **Always run tools with `.venv\Scripts\python.exe`.**
 - Machine: Intel 12th-gen (Alder Lake, family 6 model 151), 12 logical CPUs. That lets us run many test games in parallel, but each test bot is single-threaded, and timing will be verified with single games too.
 - Kit sanity check: `greedy` vs `level2` → level2 won 2/2, so the referee works under our venv.
+
+---
+
+## 11. Organiser clarifications (WhatsApp screenshots, 6 Dec)
+| Topic | What was said | Impact on us |
+|---|---|---|
+| **Arena environment** (an organiser's answer) | "Each bot runs in its own **Linux Docker container** (Python 3.11) with a **1 CPU quota, 256 MB RAM**, and no threads or multiprocessing. We run a few games in parallel, but **never more than half the machine's CPU threads**." | Memory is a **container (cgroup) limit**: the *whole* worker process counts (python + chess + numpy ≈ 40 MB + our tables), and going over means the OOM killer, i.e. a crash and a loss. It counts resident memory, not virtual address space. The CPU quota is harmless for a single-threaded bot. Parallel games mean the all-core clock speed (lower than single-core turbo). Docker pipes may add overhead, so keep the margin. Answers our questions 1 (partly), 2 and 3. |
+| Round 1 limit | Q: "0.25 s or 0.3 s?" (a validate run showed "no move within 0.30s"). A: "**.25s**". | Confirms: budget = 0.25 s; the kill happens at 0.30 s (0.25 + 50 ms tolerance). Another team's bot **timed out in validate's edge-case tests** (fresh process, first move) while normal games took 0.287 s: exactly the cold-start trap in §5.6. |
+| Own move generator? | A participant asked whether a custom board/move generator is allowed if the final move is verified. **No answer visible.** | Doesn't change our plan: D4 rejects it anyway (non-negotiable: "never hard-code rules"). |
+| More submissions for rounds 2–3? | Asked, **no answer visible**. | PDF: one submission; finalists only resubmit once for the finals. |
+| Strength level (pinned message in General) | An organiser pinned: "2400 to easily reachable hai" (in an Elo-vs-Stockfish discussion), and suggested running Stockfish at different levels offline to measure strength. | The **field may be strong**, and the organisers *endorse* Stockfish as a practice yardstick (supports PC4). Treat the higher house levels as serious opponents. |
+| Deadline | "11th December, EOD" | Same as the PDF (23:59 IST). |
+
+### Remaining open questions (updated draft)
+> 1. Which CPU model / generation does the arena machine have?
+> 2. Does the 256 MB container limit include the Python interpreter, chess and numpy (~40 MB), i.e. is it the container's total memory?
+> 3. The PDF says Round 1 level 2 wins are worth 1 point (levels 2–7, 4 games each), but `house_bots/level2.py` says "2 points per win". Is the PDF correct?
+> 4. Is the finals time control 1 s/move (the `variants.py` docstring mentions `--time 2.0`)?
