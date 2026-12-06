@@ -22,4 +22,4 @@ for path in a.bots:
         depths.append(getattr(m.ENGINE, "last_depth", 0)); nodes += m.ENGINE.nodes; secs += dt
     if a.profile:
         pr.disable(); pstats.Stats(pr).sort_stats("tottime").print_stats(14)
-    print(f"{Path(path).stem}: nodes/s {nodes/secs:,.0f}, nodes/move {nodes/len(P):,.0f}, avg time {secs/len(P):.3f}s")
+    print(f"{Path(path).stem}: depth {sum(depths)/len(depths):.2f}, nodes/s {nodes/secs:,.0f}, nodes/move {nodes/len(P):,.0f}, avg time {secs/len(P):.3f}s")

@@ -1,0 +1,1 @@
+v1 vs abl_noM3 @0.25s: 400 games  +192 =54 -154  score 54.8%  Elo +33 [+4,+63]  LLR +2.07 - | fails A B | maxT A 0.211 B 0.230 | A d2.1/10.1knps/inner0.173 B d2.0/10.3knps/inner0.186 | avg 112 plies | checkmate:346, 200-ply limit:22, threefold repetition:22, insufficient material:8 | void 0 | 1010s seed 969621320 -> results\raw\abl_M3.jsonl

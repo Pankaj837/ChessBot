@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v4-dev  (M2 TT/PVS + M3 killers/history + M4 tapered PST eval)
+Version: v6-dev  (v1 + M6: reverse futility, futility and delta pruning)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -37,6 +37,12 @@ MAX_DEPTH = 64
 MAX_PLY = 96                # hard cap on recursion (search + quiescence)
 TT_MAX_ENTRIES = 400_000    # ~150 bytes each: keeps the table near 60 MB
 GAME_PLY_CAP = 200          # the league declares a draw at 200 plies
+
+# Frontier pruning (shallow depths: where our search spends most of its time)
+RFP_MAX_DEPTH = 3           # reverse futility: static eval far above beta -> cut
+RFP_MARGIN = 90             # ... per ply of remaining depth
+FUTILITY_MARGIN = (0, 140, 280)   # by depth: quiet moves that cannot lift eval to alpha are skipped
+DELTA_MARGIN = 150          # quiescence: a capture must be able to reach alpha with this slack
 
 MATE = 30000                # score of "checkmate now"; mate in n plies = MATE - n
 MATE_BOUND = MATE - 1000    # scores beyond this are mate scores
@@ -285,6 +291,18 @@ class Searcher:
                 if bound == EXACT or (bound == LOWER and score >= beta) or (bound == UPPER and score <= alpha):
                     return score
 
+        # Frontier pruning, only in null-window (non-PV) nodes, not in check, standard rules.
+        in_check = board.is_check()
+        futile = False
+        if (beta - alpha == 1 and not in_check and depth <= RFP_MAX_DEPTH and not self.strict_rules
+                and abs(beta) < MATE_BOUND):
+            static = evaluate(board)
+            # reverse futility: even after giving away a margin per ply we are above beta
+            if static - RFP_MARGIN * depth >= beta:
+                return static
+            # futility: quiet moves cannot lift a hopeless static eval up to alpha
+            futile = depth < len(FUTILITY_MARGIN) and static + FUTILITY_MARGIN[depth] <= alpha
+
         # Staged move generation: the hash move is tried BEFORE generating the full move list,
         # because it often causes a cutoff on its own (then the expensive generation is skipped).
         # Under non-standard rules we skip this shortcut and only trust the generated list.
@@ -314,7 +332,14 @@ class Searcher:
                 if index == len(queue):
                     break
             move = queue[index]
-            board.push(move)
+            if futile and index > 0 and move.promotion is None and not board.is_capture(move):
+                board.push(move)
+                if not board.is_check():
+                    board.pop()
+                    index += 1
+                    continue        # pruned: a quiet, non-checking move in a hopeless position
+            else:
+                board.push(move)
             if index == 0:
                 score = -self.negamax(board, depth - 1, -beta, -alpha, ply + 1)
             else:
@@ -334,6 +359,8 @@ class Searcher:
                             self.reward_quiet(board, move, depth, ply)
                         break
         self.keys.pop()
+        if best == -INF:            # every move was pruned: report a fail-low
+            best = alpha
 
         bound = LOWER if best >= beta else (EXACT if best > alpha_start else UPPER)
         self.table[key] = (depth, to_table_score(best, ply), bound, pack_move(best_move))
@@ -368,7 +395,12 @@ class Searcher:
                           if m.promotion and not board.is_capture(m)]
             if not moves:
                 return best
+        stand = best
         for move in self.order_moves(board, moves):
+            if stand > -INF and move.promotion is None and not self.strict_rules:
+                victim = board.piece_type_at(move.to_square) or chess.PAWN
+                if stand + MATERIAL_EG[victim] + DELTA_MARGIN <= alpha:
+                    continue        # delta pruning: even winning this piece cannot reach alpha
             board.push(move)
             score = -self.quiesce(board, -beta, -alpha, ply + 1)
             board.pop()
