@@ -1,6 +1,6 @@
 # Team name: ChessBot
 
-**Members:** Pankaj Gurjar (24B0328), [TEAMMATE NAME] ([TEAMMATE ROLL NO.])
+**Member:** Pankaj Gurjar (24B0328), a one-person team
 
 ## Our approach
 (Work in progress: this text is rewritten for the final version.)
