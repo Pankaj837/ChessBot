@@ -1,0 +1,1 @@
+cand_shield vs v4 @0.25s: 800 games  +335 =154 -311  score 51.5%  Elo +10 [-11,+32]  LLR +0.07 - | fails A{'timeout': 1} B{'timeout': 1} | maxT A 0.247 B 0.250 | A d3.9/33.9knps/inner0.148 B d3.9/35.0knps/inner0.158 | avg 118 plies | checkmate:644, 200-ply limit:67, threefold repetition:58, insufficient material:26 | void 0 | 2177s seed 966232250 -> results\raw\shield_vs_v4.jsonl

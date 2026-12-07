@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v4  (alpha-beta + PVS + TT + quiescence with losing-capture pruning + frontier pruning + tapered eval + variant profiles)
+Version: v5  (v4 + mobility for knights, bishops, rooks and queens)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -173,6 +173,8 @@ PASSED_PAWN_MG = (0, 2, 6, 12, 24, 42, 70, 0)       # by rank, from the pawn's o
 PASSED_PAWN_EG = (0, 8, 14, 26, 46, 78, 120, 0)
 ROOK_OPEN_FILE = (22, 10)
 ROOK_HALF_OPEN_FILE = (10, 6)
+# mobility: (mg weight, eg weight, typical number of reachable squares, subtracted to keep material calibrated)
+MOBILITY = (None, None, (4, 4, 4), (4, 5, 6), (2, 4, 6), (1, 2, 12), None)
 MOPUP_EDGE = 10                     # winning side: push the lone king to the edge ...
 MOPUP_CLOSE = 4                     # ... and bring our own king close
 
@@ -259,6 +261,11 @@ def evaluate(board):
                 bits ^= low
                 mg += sign * square_mg[square]
                 eg += sign * square_eg[square]
+                mobility = MOBILITY[kind]
+                if mobility is not None:
+                    reach = (board.attacks_mask(square) & ~own).bit_count() - mobility[2]
+                    mg += sign * mobility[0] * reach
+                    eg += sign * mobility[1] * reach
                 if kind == chess.ROOK:
                     file_mask = FILE_MASKS[square & 7]
                     if not pawns & file_mask:

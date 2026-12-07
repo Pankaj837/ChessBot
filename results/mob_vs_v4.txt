@@ -1,0 +1,1 @@
+cand_mob vs v4 @0.25s: 800 games  +372 =125 -303  score 54.3%  Elo +30 [+7,+53]  LLR +3.00 H1 (better) | fails A B | maxT A 0.246 B 0.250 | A d3.7/30.5knps/inner0.155 B d3.9/35.0knps/inner0.172 | avg 115 plies | checkmate:675, threefold repetition:51, 200-ply limit:45, insufficient material:25 | void 0 | 2127s seed 310537655 -> results\raw\mob_vs_v4.jsonl

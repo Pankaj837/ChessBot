@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v4  (alpha-beta + PVS + TT + quiescence with losing-capture pruning + frontier pruning + tapered eval + variant profiles)
+Version: v5  (v4 + mobility for knights, bishops, rooks and queens)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
