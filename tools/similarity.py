@@ -9,6 +9,7 @@ Similarity(A, B) = |FP(A) & FP(B)| / min(|FP(A)|, |FP(B)|).
 Default references: tools/ref/*.py (public engines), the kit's example/house bots.
 Calibration lines (self, a renamed copy) show what "copied" looks like.
 """
+import hashlib
 import io
 import keyword
 import sys
@@ -38,7 +39,9 @@ def tokens(src):
 
 def fingerprints(src):
     toks = tokens(src)
-    hs = [hash(tuple(toks[i:i + K])) for i in range(max(0, len(toks) - K + 1))]
+    # stable hash (Python's built-in str hash is randomised per process)
+    hs = [int.from_bytes(hashlib.blake2b(" ".join(toks[i:i + K]).encode(), digest_size=8).digest(), "big")
+          for i in range(max(0, len(toks) - K + 1))]
     fp = set()
     for i in range(max(1, len(hs) - W + 1)):
         win = hs[i:i + W]
