@@ -110,7 +110,7 @@ def main():
         p = 1.0 / (1.0 + np.power(10.0, -k * scores(wv) / 400.0))
         return float(np.mean((R - p) ** 2))
 
-    ks = np.linspace(0.3, 3.0, 28)
+    ks = np.linspace(0.05, 3.0, 60)
     K = float(ks[np.argmin([loss(w, k) for k in ks])])
     print(f"K = {K:.2f}, start loss {loss(w, K):.5f}")
 

@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v7-dev  (v1 + M6 frontier pruning + M7a pawn structure, bishop pair, rook files, mop-up)
+Version: v3+variants  (v3 + variant evaluation profiles for the finals)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -284,7 +284,50 @@ def evaluate(board):
     blended = mg * phase + eg * (PHASE_TOTAL - phase)
     # divide rounding toward zero, so White and Black are treated exactly alike
     score = blended // PHASE_TOTAL if blended >= 0 else -(-blended // PHASE_TOTAL)
-    return (score if board.turn == chess.WHITE else -score) + TEMPO
+    score = (score if board.turn == chess.WHITE else -score) + TEMPO
+    if ACTIVE_VARIANT is not None:
+        return variant_eval(board, score)
+    return score
+
+
+# ----------------------------------------------------------------------------
+# VARIANT PROFILES (finals readiness). Used only when the board is a rule variant.
+# Each adjusts the standard evaluation toward that variant's goal. Unknown variants
+# keep the standard evaluation, which is still legal and sensible.
+# ----------------------------------------------------------------------------
+ACTIVE_VARIANT = None           # set by get_move(): None for standard chess
+LOSING_VARIANTS = ("antichess", "giveaway", "suicide")
+CHECK_BONUS = (0, 0, 180, 420)  # three-check: by checks already given (index = 3 - remaining)
+HILL_BONUS = 22                 # king of the hill: per step closer to the centre
+POCKET_SHARE = 0.85             # crazyhouse: a piece in hand is worth most of its board value
+
+
+def variant_eval(board, standard):
+    """Side-to-move score under the active variant (standard = the normal evaluation)."""
+    us, them = board.turn, not board.turn
+    if ACTIVE_VARIANT in LOSING_VARIANTS:
+        # giving pieces away is the goal: fewer own pieces = better
+        mine, theirs = board.occupied_co[us].bit_count(), board.occupied_co[them].bit_count()
+        return 90 * (theirs - mine) + TEMPO
+    if ACTIVE_VARIANT == "3check":
+        given_us = 3 - board.remaining_checks[us]
+        given_them = 3 - board.remaining_checks[them]
+        return standard + CHECK_BONUS[min(given_us, 3)] - CHECK_BONUS[min(given_them, 3)]
+    if ACTIVE_VARIANT == "kingofthehill":
+        bonus = 0
+        for colour, sign in ((us, 1), (them, -1)):
+            king = board.king(colour)
+            if king is not None:
+                bonus += sign * HILL_BONUS * (7 - _centre_distance(king))
+        return standard + bonus
+    if ACTIVE_VARIANT == "crazyhouse":
+        pockets = board.pockets             # crazyhouse boards carry the captured pieces in hand
+        if pockets:
+            hand = 0
+            for kind in (chess.PAWN, chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN):
+                hand += MATERIAL_MG[kind] * (pockets[us].count(kind) - pockets[them].count(kind))
+            return standard + int(POCKET_SHARE * hand)
+    return standard
 
 
 def outcome_score(board, ply):
@@ -584,7 +627,7 @@ _moves_played = 0
 
 
 def get_move(board: chess.Board, time_limit: float) -> chess.Move:
-    global _moves_played
+    global _moves_played, ACTIVE_VARIANT
     start = time.perf_counter()
     _moves_played += 1
     try:
@@ -603,6 +646,7 @@ def get_move(board: chess.Board, time_limit: float) -> chess.Move:
             budget -= COLD_START_MARGIN * time_limit
         budget = max(budget, 0.25 * time_limit)
         deadline = start + budget
+        ACTIVE_VARIANT = None if type(board) is chess.Board else board.uci_variant
         move, depth = ENGINE.think(board, legal, deadline, start + SOFT_FRACTION * budget)
         ENGINE.last_depth = depth
         if move in legal:
