@@ -82,7 +82,9 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | Late-move pruning (skip late quiet moves at depth ≤ 2) | −21 Elo | blind pruning hid good moves |
 | Losing captures ordered after killers in the main search | +5 Elo over 1,200 games | no measurable effect |
 | Evaluation cache | no speed gain | too few repeated evaluations |
-| Pawn shield / king on open file | +10 (inconclusive) | not adopted without proof |
+| Pawn shield / king on open file | +10 on v4, +1 on v7 (1,000 games) | no measurable effect |
+| Check extension | −3 Elo | grows shallow trees |
+| Late-move reductions alone at 0.5 s | +12 over 1,600 games | not provable; left out |
 | King danger (attacks on the king zone) | −7 Elo | the cost wasn't repaid at our depth |
 
 ## 6. Strength progression (A/B tests vs the previous version, 0.25 s/move)
@@ -96,6 +98,8 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | v4 | quiescence losing-capture pruning (+ variant profiles) | +93 |
 | v5 | mobility | +30 |
 | v6 | 80% time fraction (only changes 0.5 s / 1 s) | +45 @0.5 s |
+| v7 | same evaluation, computed 18% faster (direct attack-table lookups) | identical play, +7% nodes/s |
+| **v7 absolute** | | **40/40 vs house level 2, 56% vs Stockfish-1500** |
 | **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
 
 ## 7. How we tested
