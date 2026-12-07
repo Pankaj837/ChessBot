@@ -1,0 +1,1 @@
+cand_kd vs v5 @0.25s: 800 games  +339 =106 -355  score 49.0%  Elo -7 [-29,+15]  LLR -2.72 - | fails A B | maxT A 0.236 B 0.282 | A d3.6/28.8knps/inner0.165 B d3.7/30.3knps/inner0.147 | avg 109 plies | checkmate:694, threefold repetition:54, 200-ply limit:34, insufficient material:17 | void 0 | 2016s seed 312190636 -> results\raw\kd_vs_v5.jsonl
