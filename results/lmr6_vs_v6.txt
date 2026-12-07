@@ -1,0 +1,1 @@
+cand_lmr6 vs v6 @0.5s: 600 games  +257 =108 -235  score 51.8%  Elo +13 [-12,+38]  LLR +0.35 - | fails A B | maxT A 0.449 B 0.503 | A d5.1/27.7knps/inner0.399 B d4.6/29.0knps/inner0.403 | avg 126 plies | checkmate:492, threefold repetition:46, 200-ply limit:37, insufficient material:20 | void 0 | 4574s seed 238845061 -> results\raw\lmr6_vs_v6_0.5s.jsonl
