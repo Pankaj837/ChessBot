@@ -1,0 +1,1 @@
+cand_scale vs v8 @0.25s: 259 games  +95 =44 -120  score 45.2%  Elo -35 [-69,-2]  LLR -3.18 H0 (not better) | fails A B{'timeout': 1} | maxT A 0.252 B 0.313 | A d2.8/11.1knps/inner0.169 B d2.8/11.1knps/inner0.154 | avg 114 plies | checkmate:214, 200-ply limit:18, threefold repetition:16, insufficient material:8 | void 0 | 735s seed 841221533 -> results\raw\scale_vs_v8.jsonl

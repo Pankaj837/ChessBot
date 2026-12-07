@@ -51,8 +51,9 @@ Order: hash move → captures by **MVV-LVA** (most valuable victim, least valuab
 
 ### 3.6 Frontier pruning  [M6: +40 Elo]
 In null-window nodes near the leaves (not in check):
-- **Reverse futility pruning:** if static eval − 90 × depth ≥ beta, we're so far ahead that we return immediately.
-- **Futility pruning:** at depth 1–2, if static eval + margin (140/280) ≤ alpha, quiet non-checking moves cannot rescue the position, so they are skipped.
+- **Reverse futility pruning:** if static eval − 70 × depth ≥ beta, we're so far ahead that we return immediately.
+- **Futility pruning:** at depth 1–2, if static eval + margin (110/220) ≤ alpha, quiet non-checking moves cannot rescue the position, so they are skipped.
+- The margins were tuned by A/B tests: looser (120; 180/360) −46, our first values (90; 140/280) −40, even tighter (55; 85/170) −23 vs the final ones.
 
 ### 3.7 Draws inside the search
 A position counts as a draw if the game is at ply 200 (the league's cap), the 50-move counter reached 100, material is insufficient, or the position **already occurred** since the last capture or pawn move (we keep our own list of position keys; a repeat means the opponent can force a draw). Mate scores are `MATE − ply`, so a faster mate scores higher and the bot converts quickly, which matters with the 200-ply cap.
@@ -85,6 +86,10 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | Pawn shield / king on open file | +10 on v4, +1 on v7 (1,000 games) | no measurable effect |
 | Check extension | −3 Elo | grows shallow trees |
 | Late-move reductions alone at 0.5 s | +12 over 1,600 games | not provable; left out |
+| Mobility weights ×1.5 / ×0.6 | −45 / −24 | current weights are a local optimum |
+| Passed-pawn bonus ×1.3 | −5 | — |
+| Counter-move heuristic | −6 | — |
+| Endgame draw-scaling | −35 | — |
 | King danger (attacks on the king zone) | −7 Elo | the cost wasn't repaid at our depth |
 
 ## 6. Strength progression (A/B tests vs the previous version, 0.25 s/move)
@@ -99,7 +104,8 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | v5 | mobility | +30 |
 | v6 | 80% time fraction (only changes 0.5 s / 1 s) | +45 @0.5 s |
 | v7 | same evaluation, computed 18% faster (direct attack-table lookups) | identical play, +7% nodes/s |
-| **v7 absolute** | | **40/40 vs house level 2, 56% vs Stockfish-1500** |
+| **v8 (final)** | tighter futility margins (reverse futility 70/ply; futility 110/220) | +40, confirmed +29 @0.25 s; neutral @0.5 s |
+| **v8 absolute** | | **62.5% vs kit stockfish1500, 8.3% vs stockfish2100 (≈1600–1700 on that scale); 100% vs house level 2** |
 | **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
 
 ## 7. How we tested
