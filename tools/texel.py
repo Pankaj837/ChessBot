@@ -23,6 +23,8 @@ import numpy as np
 KINDS = 6
 N_PST = KINDS * 64          # (kind, white-relative square)
 N_PARAM = 2 * N_PST + 1     # mg block, eg block, tempo
+# Everything else the bot's eval adds (pawn structure, rook files, ...) enters as a FIXED
+# offset per position, so the tables are tuned in the presence of those terms.
 
 
 def load_bot(path):
@@ -65,6 +67,16 @@ def main():
     lines = [l.strip() for f in files for l in open(f, encoding="utf-8") if ";" in l][: a.max]
     print(f"{len(lines)} raw positions from {len(files)} files")
 
+    # starting weights = the bot's current tables
+    w0 = np.zeros(N_PARAM, dtype=np.float64)
+    for kind in range(1, 7):
+        for sq in range(64):
+            w0[(kind - 1) * 64 + sq] = bot.TABLE_MG[chess.WHITE][kind][sq]
+            w0[N_PST + (kind - 1) * 64 + sq] = bot.TABLE_EG[chess.WHITE][kind][sq]
+    w0[2 * N_PST] = bot.TEMPO
+    w0_lookup = w0.__getitem__
+    offsets = []
+
     # quiet filter + features
     eng = bot.ENGINE
     eng.deadline = float("inf"); eng.strict_rules = False
@@ -77,6 +89,9 @@ def main():
         if eng.quiesce(b, -bot.INF, bot.INF, 0) != static:
             continue
         i, v = features(b, bot.PHASE_WEIGHT, bot.PHASE_TOTAL)
+        white_eval = static if b.turn == chess.WHITE else -static
+        table_part = sum(w0_lookup(ii) * vv for ii, vv in zip(i, v))
+        offsets.append(white_eval - table_part)
         rows_idx.append(i); rows_val.append(v); results.append(float(res)); kept += 1
     print(f"{kept} quiet positions kept ({time.time() - t0:.0f}s)")
     width = max(len(i) for i in rows_idx)
@@ -84,18 +99,12 @@ def main():
     for r, (i, v) in enumerate(zip(rows_idx, rows_val)):
         I[r, :len(i)] = i; V[r, :len(v)] = v
     R = np.array(results, dtype=np.float32)
-
-    # starting weights = the bot's current tables
-    w0 = np.zeros(N_PARAM, dtype=np.float64)
-    for kind in range(1, 7):
-        for sq in range(64):
-            w0[(kind - 1) * 64 + sq] = bot.TABLE_MG[chess.WHITE][kind][sq]
-            w0[N_PST + (kind - 1) * 64 + sq] = bot.TABLE_EG[chess.WHITE][kind][sq]
-    w0[2 * N_PST] = bot.TEMPO
+    OFF = np.array(offsets, dtype=np.float64)
+    print(f"offset (non-table eval terms): mean |offset| {np.abs(OFF).mean():.1f} cp")
     w = w0.copy()
 
     def scores(wv):
-        return (wv[I] * V).sum(axis=1)
+        return (wv[I] * V).sum(axis=1) + OFF
 
     def loss(wv, k):
         p = 1.0 / (1.0 + np.power(10.0, -k * scores(wv) / 400.0))

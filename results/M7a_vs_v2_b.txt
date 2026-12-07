@@ -1,0 +1,2 @@
+cand_m7a vs v2 @0.25s: 400 games  +187 =57 -156  score 53.9%  Elo +27 [-5,+59]  LLR +1.27 - | fails A B | maxT A 0.258 B 0.226 | A d2.6/10.9knps/inner0.154 B d2.7/12.5knps/inner0.158 | avg 116 plies | checkmate:343, 200-ply limit:34, threefold repetition:19, insufficient material:3 | void 0 | 1143s seed 777 -> results\raw\M7a_vs_v2_b.jsonl
+COMBINED 1000 games  +460 =152 -388  score 53.6%  Elo +25 [+5,+45]  LLR +2.98 H1 (better)
