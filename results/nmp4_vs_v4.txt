@@ -1,0 +1,1 @@
+cand_nmp4 vs v4 @0.5s: 511 games  +199 =101 -211  score 48.8%  Elo -9 [-31,+13]  LLR -2.92 - | fails A B | maxT A 0.453 B 0.424 | A d3.9/12.7knps/inner0.352 B d3.8/12.5knps/inner0.353 | avg 114 plies | checkmate:410, threefold repetition:46, 200-ply limit:35, insufficient material:18 | void 0 | 3207s seed 290497541 -> results\raw\nmp4_vs_v4_0.5s.jsonl

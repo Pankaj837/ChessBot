@@ -1,0 +1,1 @@
+cand_badcap vs v4 @0.25s: 800 games  +347 =150 -303  score 52.8%  Elo +19 [-1,+40]  LLR +1.70 - | fails A B{'timeout': 1} | maxT A 0.252 B 0.254 | A d3.9/33.5knps/inner0.157 B d3.9/33.3knps/inner0.160 | avg 116 plies | checkmate:649, threefold repetition:68, 200-ply limit:51, insufficient material:30 | void 0 | 2170s seed 634972015 -> results\raw\badcap_vs_v4.jsonl
