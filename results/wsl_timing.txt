@@ -1,0 +1,3 @@
+v5 vs v5 @0.25s: 80 games  +37 =7 -36  score 50.6%  Elo +4 [-58,+67]  LLR -0.11 - | fails A B | maxT A 0.146 B 0.155 | A d3.9/35.9knps/inner0.145 B d3.9/35.9knps/inner0.146 | avg 113 plies | checkmate:73, 200-ply limit:3, insufficient material:3, threefold repetition:1 | void 0 | 1047s seed 99 -> re
+4816 moves: outside overhead median 1.5 ms, p99 3.6 ms, p99.9 5.0 ms, max 6.6 ms; >50ms: 0, >100ms: 0
+worst: [(0.006599999999999995, 0.1368, 78, 74), (0.005699999999999997, 0.0687, 23, 88), (0.005400000000000002, 0.0722, 34, 68), (0.0053, 0.0095, 78, 77), (0.0050000000000000044, 0.1325, 63, 87)]
