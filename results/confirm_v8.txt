@@ -1,0 +1,2 @@
+v8 vs v7 @0.25s: 600 games  +271 =108 -221  score 54.2%  Elo +29 [+6,+52]  LLR +2.85 - | fails A{'timeout': 1} B | maxT A 0.254 B 0.232 | A d3.9/32.3knps/inner0.150 B d3.8/32.9knps/inner0.145 | avg 11
+v8 vs v7 @0.5s: 300 games  +109 =65 -126  score 47.2%  Elo -20 [-52,+12]  LLR -2.21 - | fails A B | maxT A 0.464 B 0.502 | A d4.8/30.2knps/inner0.406 B d4.7/30.6knps/inner0.400 | avg 121 plies | check

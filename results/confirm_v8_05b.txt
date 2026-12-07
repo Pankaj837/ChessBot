@@ -1,0 +1,2 @@
+v8 vs v7 @0.5s: 500 games  +201 =115 -184  score 51.7%  Elo +12 [-15,+39]  LLR +0.19 - | fails A{'timeout': 1} B | maxT A 0.547 B 0.506 | A d4.6/25.4knps/inner0.403 B d4.5/25.8knps/inner0.407 | avg 123 plies | checkmate:384, threefold repetition:54, 200-ply limit:38, insufficient material:22 | void 0 | 3878s seed 7777 -> results\raw\confirm_v8_vs_v7_05b.jsonl
+COMBINED @0.5s 800 games  +310 =180 -310  score 50.0%  Elo -0 [-21,+21]  LLR -1.79 -
