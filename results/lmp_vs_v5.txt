@@ -1,0 +1,1 @@
+cand_lmp vs v5 @0.25s: 441 games  +163 =87 -191  score 46.8%  Elo -21 [-51,+8]  LLR -2.76 - | fails A B | maxT A 0.218 B 0.253 | A d3.9/26.6knps/inner0.160 B d3.7/30.6knps/inner0.157 | avg 113 plies | checkmate:354, threefold repetition:43, 200-ply limit:23, insufficient material:20 | void 0 | 1146s seed 252706460 -> results\raw\lmp_vs_v5.jsonl
