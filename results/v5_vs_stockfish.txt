@@ -1,0 +1,2 @@
+v5 vs stockfish1320 @0.25s: 60 games  +41 =7 -12  score 74.2%  Elo +183 [+96,+299]  LLR +2.22 - | fails A B | maxT A 0.146 B 0.135 | A d3.4/25.1knps/inner0.145 B - | avg 80 plies | checkmate:53, 200-p
+v5 vs stockfish1500 @0.25s: 60 games  +32 =3 -25  score 55.8%  Elo +41 [-44,+131]  LLR +0.33 - | fails A B | maxT A 0.170 B 0.136 | A d3.4/25.9knps/inner0.145 B - | avg 86 plies | checkmate:57, 200-pl
