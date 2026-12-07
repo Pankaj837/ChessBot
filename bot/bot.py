@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v5  (v4 + mobility for knights, bishops, rooks and queens)
+Version: v6  (v5 + 80% time fraction: more thinking time in rounds 2 and 3)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -26,7 +26,7 @@ import chess
 # ----------------------------------------------------------------------------
 # CONFIG
 # ----------------------------------------------------------------------------
-HARD_FRACTION = 0.70        # stop searching at this fraction of time_limit ...
+HARD_FRACTION = 0.80        # stop searching at this fraction of time_limit ...
 STALL_RESERVE = 0.150       # ... and always keep this many seconds before the referee's kill point
 REFEREE_TOLERANCE = 0.05    # (the kill point is time_limit + 50 ms)
 BASE_MARGIN = 0.005         # ... minus a fixed safety margin (seconds) ...
