@@ -59,6 +59,12 @@ cp bot/bot.py versions/finals_cand.py
 ```
 Keep only what passes (or what clearly fixes a bug).
 
+### Ready-made option: eval-based pruning for chess-like rules
+`versions/cand_chesslike.py` keeps frontier pruning + quiescence losing-capture/delta pruning ON for chess-like variant classes (it only adds `self.chess_like`, everything else is v8). Measured vs v8: no-castling **+23**, king of the hill +9, three-check **−32**. If the new rule is chess-like (captures and material behave normally, checks are not the goal), port the `chess_like` switch into bot.py and test it under the new rule:
+```bash
+.venv/Scripts/python.exe tools/match.py versions/finals_cand.py bot/bot.py --variant NAME --time 1.0 --games 200 --sprt
+```
+
 ## Hour 12–20: hardening (same checklist as the main submission)
 ```bash
 .venv/Scripts/python.exe tools/compliance.py
