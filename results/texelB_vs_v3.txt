@@ -1,0 +1,1 @@
+cand_texel_b vs v3 @0.25s: 157 games  +49 =26 -82  score 39.5%  Elo -72 [-118,-29]  LLR -3.48 H0 (not better) | fails A B | maxT A 0.248 B 0.218 | A d2.6/11.2knps/inner0.159 B d2.7/11.6knps/inner0.149 | avg 119 plies | checkmate:131, 200-ply limit:12, threefold repetition:8, insufficient material:5 | void 0 | 463s seed 221398003 -> results\raw\texelB_vs_v3.jsonl
