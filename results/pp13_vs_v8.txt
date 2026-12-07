@@ -1,0 +1,1 @@
+cand_pp13 vs v8 @0.25s: 846 games  +348 =137 -361  score 49.2%  Elo -5 [-25,+14]  LLR -3.05 H0 (not better) | fails A B | maxT A 0.253 B 0.287 | A d2.7/10.1knps/inner0.163 B d2.7/10.2knps/inner0.171 | avg 113 plies | checkmate:709, threefold repetition:59, 200-ply limit:59, insufficient material:15 | void 0 | 2399s seed 583411292 -> results\raw\pp13_vs_v8.jsonl

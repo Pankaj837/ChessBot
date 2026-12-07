@@ -1,0 +1,1 @@
+cand_mob15 vs v8 @0.25s: 308 games  +111 =46 -151  score 43.5%  Elo -45 [-84,-8]  LLR -3.03 H0 (not better) | fails A B | maxT A 0.259 B 0.217 | A d2.9/11.2knps/inner0.166 B d2.9/11.3knps/inner0.155 | avg 118 plies | checkmate:262, threefold repetition:20, 200-ply limit:18, insufficient material:8 | void 0 | 909s seed 733097747 -> results\raw\mob15_vs_v8.jsonl
