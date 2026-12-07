@@ -1,0 +1,3 @@
+v8 vs stockfish1500 @0.25s: 60 games  +35 =5 -20  score 62.5%  Elo +89 [+9,+179]  LLR +0.97 - | fails A B | maxT A 0.241 B 0.162 | A d3.3/21.5knps/inner0.151 B - | avg 92 plies | checkmate:55, 200-ply
+v8 vs stockfish2100 @0.25s: 60 games  +0 =10 -50  score 8.3%  Elo -417 [-609,-319]  LLR -16.17 - | fails A B | maxT A 0.288 B 0.160 | A d2.8/9.8knps/inner0.151 B - | avg 103 plies | checkmate:50, 200-
+v8 vs stockfish2800 @0.25s: 0 games  +0 =0 -0  score 50.0%  Elo +0 [-999,+999]  LLR +0.00 - | fails A B | maxT A 0.000 B 0.000 | A - B - | avg 0 plies |  | void 0 | 1s seed 77 -> results\raw\v8_vs_sto
