@@ -6,7 +6,7 @@ This explains every part of `bot/bot.py` in plain language, why it is there, and
 ---
 
 ## 0. The one-paragraph answer
-> "Our bot is an alpha-beta search engine. Every move, it searches 1, 2, 3... moves deep (iterative deepening) until a safe deadline, using python-chess for all the rules. At the end of each line it keeps searching captures only (quiescence) so it never evaluates a position in the middle of an exchange. A transposition table remembers positions it has already searched, and good move ordering (hash move, captures by value, killer moves, history) makes alpha-beta cut most of the tree. Near the leaves we prune moves that cannot matter (futility pruning). Positions are scored by a tapered evaluation: material plus piece-square bonuses that we designed from our own formulas, blended between middlegame and endgame. Safety comes first: a hard deadline with a large reserve, a legal fallback move, and try/except around everything, so it can never time out, crash or play an illegal move."
+> "Our bot is an alpha-beta search engine. Every move, it searches 1, 2, 3... moves deep (iterative deepening) until a safe deadline, using python-chess for all the rules. At the end of each line it keeps searching captures only (quiescence) so it never evaluates a position in the middle of an exchange. A transposition table remembers positions it has already searched, and good move ordering (hash move, captures by value, killer moves, history) makes alpha-beta cut most of the tree. Near the leaves we prune moves that cannot matter (futility pruning), and in quiescence we skip captures that obviously lose material. Positions are scored by a tapered evaluation: material plus piece-square bonuses from our own formulas, pawn structure, bishop pair, rook files, mobility and a mop-up term, blended between middlegame and endgame. Safety comes first: a hard deadline with a large reserve, a legal fallback move, and try/except around everything, so it can never time out, crash or play an illegal move."
 
 ---
 
@@ -40,6 +40,7 @@ Search depth 1, then 2, then 3... Each iteration reuses what the previous one le
 ### 3.3 Quiescence search (`Searcher.quiesce`)  [M1: +48 Elo]
 At depth 0 we don't evaluate immediately: we keep searching **captures and promotions** until the position is quiet. Without this the bot would think "I just took a queen with my queen, +9!" without seeing the recapture (the *horizon effect*). "Stand pat": the side to move may also decline all captures, so the static evaluation is a lower bound. In check, all evasions are searched.
 **Delta pruning** [part of M6]: a capture whose victim value + 150 still cannot reach alpha is skipped.
+**Losing-capture pruning** [v4: +93 Elo, the biggest single gain after quiescence itself]: in quiescence we skip a capture where the moving piece is worth more than the victim *and* the target square is attacked by the opponent (e.g. queen takes a defended knight). It is a cheap stand-in for a full static exchange evaluation (SEE). Quiescence is where most of our nodes are, so pruning bad captures there buys real depth (2.7 -> 2.9 plies in matches).
 
 ### 3.4 Transposition table (TT)  [part of v1: +271 Elo together with M3+M4]
 A dictionary `position key → (depth, score, bound type, best move)`. If we reach a position already searched at least as deep, we reuse the score (with the bound type: exact, lower bound or upper bound). Even when the depth is too small, its **best move is tried first**. Capped at 400k entries (~60 MB, well under 256 MB); cleared when full. Mate scores are stored relative to the node so they stay correct when reused at another ply.
@@ -60,13 +61,42 @@ A position counts as a draw if the game is at ply 200 (the league's cap), the 50
 - **Tapered:** every piece has a middlegame and an endgame value; the game phase (knights and bishops count 1, rooks 2, queens 4, so 24 = full board) blends the two.
 - **Piece-square bonuses from our own formulas** (`_square_bonus`): knights and bishops like the centre; pawns gain value as they advance (much more in the endgame); rooks like the 7th rank; the king likes shelter (back rank, wing files) in the middlegame and the centre in the endgame. We designed these formulas ourselves; no public table was copied.
 - **Integer arithmetic rounding toward zero**, so the eval is exactly colour-symmetric (tested: eval(position) == eval(mirrored position) on 200 random positions).
-- *(M7a under test: pawn structure (doubled/isolated/passed), bishop pair, rooks on open files, mop-up for KX-vs-K conversion.)*
+- **Pawn structure** [v3: +25 Elo together with the next three]: doubled and isolated pawns are penalised; passed pawns (no enemy pawn in front on the same or neighbouring files) get a bonus growing with their rank, much bigger in the endgame. Cached by the two pawn bitboards, since pawn structures repeat a lot during a search.
+- **Bishop pair** bonus; **rooks** on open (no pawns) or half-open (no own pawns) files.
+- **Mop-up**: with a big material lead, few pieces left and no enemy pawns, a bonus for pushing the losing king to the edge and bringing our king closer, so the bot actually mates before ply 200.
+- **Mobility** [v5: +30 Elo]: for each knight, bishop, rook and queen, the number of squares it attacks that aren't occupied by our own pieces (`board.attacks_mask`), minus a typical count so material stays calibrated.
+
+### 4.1 Variant profiles (finals readiness)
+When the board is a rule variant, `variant_eval` adjusts the score toward that variant's goal: antichess/giveaway/suicide: fewer own pieces = better; three-check: a bonus for checks already given (`board.remaining_checks`); king of the hill: the king's closeness to the centre; crazyhouse: pieces in hand count as material (`board.pockets`). Measured vs the plain eval under each variant: +70, +215, 100% and +156 Elo. Unknown variants use the normal evaluation.
+
+### 4.2 Fast game-end detection for variants
+For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and `board.outcome()` only when no legal move is left, unless the variant class redefines `outcome()` itself, in which case we ask `outcome()` at every node. This is equivalent for every python-chess variant and about 40% faster (+66 to +122 Elo under variants).
 
 ## 5. What we tried that did NOT help (honesty matters in a viva)
-- **M5: null-move pruning + late-move reductions + check extension: −24 Elo.** At 0.25 s we only reach depth 2–3, where these techniques rarely fire but still cost time. They may help at 1 s (finals); kept as a documented option.
-- **A heavy evaluation (mobility + king safety)** was 3× slower than the simple one; it is being tested in cheaper pieces.
+| Idea | Result | Why we think it failed |
+|---|---|---|
+| Null-move pruning + late-move reductions + check extension | −24 Elo @0.25 s | depth 2–3 is too shallow for them; the check extension grows the tree |
+| Null-move pruning alone | −9 Elo @0.5 s | same: still only depth ~4 |
+| Texel-tuned piece-square tables (2,000 self-play games) | −72 Elo | too few positions (142k for 768 numbers), noisy shallow games; the hold-out improvement was tiny |
+| Starting a new depth later (soft limit 62% instead of 45%) | −1 Elo | an unfinished extra depth rarely changes the move |
+| Losing captures ordered after killers in the main search | +5 Elo over 1,200 games | no measurable effect |
+| Evaluation cache | no speed gain | too few repeated evaluations |
+| Pawn shield / king on open file | +10 (inconclusive) | not adopted without proof |
+| King danger (attacks on the king zone) | −7 Elo | the cost wasn't repaid at our depth |
 
-## 6. How we tested
+## 6. Strength progression (A/B tests vs the previous version, 0.25 s/move)
+| Version | Added | Gain |
+|---|---|---|
+| v0-safe | alpha-beta, material, safety layer | baseline (8.8% vs Stockfish-1320) |
+| M1 | quiescence | +48 |
+| v1 | TT, PVS, killers/history, tapered PST eval | +271 vs M1 |
+| v2 | futility / reverse futility / delta pruning | +40 |
+| v3 | pawn structure, bishop pair, rook files, mop-up | +25 |
+| v4 | quiescence losing-capture pruning (+ variant profiles) | +93 |
+| v5 | mobility | +30 |
+| **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
+
+## 7. How we tested
 - `tools/match.py` uses the **organisers' own referee code** (`starter-kit/core`): a separate process per bot, the real time limit + 50 ms, the 200-ply cap, random Chess960 positions played with both colours.
 - **SPRT** (sequential probability ratio test): we keep playing until the data proves "better by ≥ 0" or "not better by 20 Elo" with 95% confidence. We report Elo with a 95% interval computed on game *pairs* (same position, both colours) to cancel position luck.
 - `tools/stress.py`: hundreds of odd positions (one legal move, promotions, Chess960 castling, long histories, all variants), also under CPU load and in a Linux/WSL environment with a 256 MB, 1-CPU limit (like the arena's Docker containers).
