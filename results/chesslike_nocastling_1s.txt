@@ -1,0 +1,1 @@
+cand_chesslike vs v8 @1.0s: 200 games  +78 =53 -69  score 52.2%  Elo +16 [-27,+58]  LLR +0.24 - | fails A B | maxT A 0.822 B 0.933 | A d4.4/11.4knps/inner0.809 B d3.7/13.0knps/inner0.823 | avg 119 plies | checkmate:147, threefold repetition:23, 200-ply limit:14, insufficient material:12 | void 0 | 3068s seed 495595964 -> results\raw\chesslike_nocastling_1s.jsonl
