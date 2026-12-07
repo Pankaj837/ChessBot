@@ -1,0 +1,2 @@
+v7 vs level2 @0.25s: 40 games  +40 =0 -0  score 100.0%  Elo +2400 [+536,+2400]  LLR +27.92 - | fails A B | maxT A 0.149 B 0.027 | A d3.3/30.7knps/inner0.145 B - | avg 48 plies | checkmate:40 | void 0 | 28s seed 8 -> results\raw\v7
+v7 vs stockfish1500 @0.25s: 60 games  +31 =5 -24  score 55.8%  Elo +41 [-55,+143]  LLR +0.26 - | fails A B | maxT A 0.193 B 0.135 | A d3.6/28.3knps/inner0.145 B - | avg 97 plies | checkmate:55, 200-ply limit:4, insufficient materi
