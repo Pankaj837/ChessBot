@@ -1,0 +1,1 @@
+cand_shield7 vs v7 @0.25s: 1000 games  +417 =169 -414  score 50.1%  Elo +1 [-19,+21]  LLR -1.72 - | fails A B | maxT A 0.256 B 0.252 | A d3.8/32.1knps/inner0.145 B d3.8/33.2knps/inner0.148 | avg 119 plies | checkmate:831, threefold repetition:73, 200-ply limit:67, insufficient material:25 | void 0 | 2743s seed 231350020 -> results\raw\shield7_vs_v7.jsonl
