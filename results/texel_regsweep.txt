@@ -1,0 +1,2 @@
+reg 2e-7: final loss 0.12524 (start 0.12714); HOLD-OUT loss 0.12013 (start 0.12103)
+reg 2e-8: final loss 0.12117 (start 0.12714); HOLD-OUT loss 0.12128 (start 0.12103)

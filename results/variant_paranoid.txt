@@ -1,0 +1,3 @@
+cand_variants2 vs cand_variants @0.25s: 80 games  +49 =0 -31  score 61.3%  Elo +80 [+7,+160]  LLR +1.04 - | fails A B | maxT A 0.159 B 0.150 | A d1.8/10.0knps/inner0.158 B d1.6/7.2knps/inner0.149 | av
+cand_variants2 vs cand_variants @0.25s: 80 games  +47 =1 -32  score 59.4%  Elo +66 [-10,+148]  LLR +0.76 - | fails A B | maxT A 0.151 B 0.167 | A d1.9/10.6knps/inner0.150 B d1.7/7.3knps/inner0.149 | a
+cand_variants2 vs cand_variants @0.25s: 80 games  +52 =3 -25  score 66.9%  Elo +122 [+50,+205]  LLR +1.82 - | fails A B | maxT A 0.171 B 0.245 | A d1.3/9.4knps/inner0.148 B d1.1/6.6knps/inner0.154 | a

@@ -100,6 +100,10 @@ def main():
         I[r, :len(i)] = i; V[r, :len(v)] = v
     R = np.array(results, dtype=np.float32)
     OFF = np.array(offsets, dtype=np.float64)
+    # hold out the last 10% of positions (later games) to check we generalise, not memorise
+    split = int(kept * 0.9)
+    I_val, V_val, R_val, OFF_val = I[split:], V[split:], R[split:], OFF[split:]
+    I, V, R, OFF = I[:split], V[:split], R[:split], OFF[:split]
     print(f"offset (non-table eval terms): mean |offset| {np.abs(OFF).mean():.1f} cp")
     w = w0.copy()
 
@@ -129,7 +133,11 @@ def main():
         if ep % 50 == 0:
             print(f"epoch {ep}: loss {loss(w, K):.5f}")
     final = loss(w, K)
-    print(f"final loss {final:.5f} (start {loss(w0, K):.5f})")
+    def val_loss(wv):
+        sv = (wv[I_val] * V_val).sum(axis=1) + OFF_val
+        pv = 1.0 / (1.0 + np.power(10.0, -K * sv / 400.0))
+        return float(np.mean((R_val - pv) ** 2))
+    print(f"final loss {final:.5f} (start {loss(w0, K):.5f}); HOLD-OUT loss {val_loss(w):.5f} (start {val_loss(w0):.5f})")
 
     W = np.rint(w).astype(int)
     with open(a.out, "w", encoding="utf-8") as f:

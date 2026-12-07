@@ -1,0 +1,14 @@
+180935 raw positions from 1 files
+141895 quiet positions kept (371s)
+offset (non-table eval terms): mean |offset| 31.0 cp
+K = 0.75, start loss 0.12714
+epoch 50: loss 0.12680
+epoch 100: loss 0.12681
+epoch 150: loss 0.12681
+epoch 200: loss 0.12681
+epoch 250: loss 0.12681
+epoch 300: loss 0.12681
+epoch 350: loss 0.12681
+epoch 400: loss 0.12681
+final loss 0.12681 (start 0.12714); HOLD-OUT loss 0.12079 (start 0.12103)
+wrote results/texel_tables.py

@@ -347,6 +347,7 @@ class Searcher:
         self.deadline = 0.0
         self.nodes = 0
         self.strict_rules = False   # True for any non-standard board class
+        self.paranoid = False       # True if the board class redefines outcome(): ask it at every node
         self.history_keys = []      # positions of the game since the last irreversible move
         self.keys = []              # history_keys + the current search path
         self.killers = [[None, None] for _ in range(MAX_PLY + 2)]   # quiet cutoff moves per ply
@@ -412,7 +413,7 @@ class Searcher:
         self.nodes += 1
         if time.perf_counter() > self.deadline:
             raise OutOfTime
-        if self.strict_rules or board.is_variant_end():
+        if self.paranoid or board.is_variant_end():
             if board.outcome() is not None:
                 return outcome_score(board, ply)
         key = position_key(board)
@@ -514,7 +515,7 @@ class Searcher:
         self.nodes += 1
         if time.perf_counter() > self.deadline:
             raise OutOfTime
-        if self.strict_rules or board.is_variant_end():
+        if self.paranoid or board.is_variant_end():
             if board.outcome() is not None:
                 return outcome_score(board, ply)
         if board.is_check():
@@ -590,6 +591,9 @@ class Searcher:
         self.deadline = deadline
         self.nodes = 0
         self.strict_rules = type(board) is not chess.Board
+        # Game-end detection: is_variant_end() at every node, outcome() when no move is left.
+        # Only if a rule variant redefines outcome() itself do we ask outcome() at every node.
+        self.paranoid = type(board).outcome is not chess.Board.outcome
         if len(self.table) > TT_MAX_ENTRIES:
             self.table.clear()
         self.history = [value >> 2 for value in self.history]   # old knowledge fades
