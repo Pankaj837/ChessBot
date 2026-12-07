@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v6  (v5 + 80% time fraction: more thinking time in rounds 2 and 3)
+Version: v7  (v6 + faster evaluation: identical scores, direct attack-table lookups)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -232,19 +232,30 @@ def pawn_structure(white_pawns, black_pawns):
     return mg, eg
 
 
+# Attack lookups straight from python-chess's precomputed tables (same result as
+# board.attacks_mask(square) once the piece type is known, without the method call).
+KNIGHT_ATTACKS = chess.BB_KNIGHT_ATTACKS
+DIAG_ATTACKS, DIAG_MASKS = chess.BB_DIAG_ATTACKS, chess.BB_DIAG_MASKS
+RANK_ATTACKS, RANK_MASKS = chess.BB_RANK_ATTACKS, chess.BB_RANK_MASKS
+FILE_ATTACKS, FILE_MASKS_SLIDE = chess.BB_FILE_ATTACKS, chess.BB_FILE_MASKS
+
+
 def evaluate(board):
     pawns = board.pawns
     kings = board.kings
+    occupied = board.occupied
     white_pawns = pawns & board.occupied_co[chess.WHITE]
     black_pawns = pawns & board.occupied_co[chess.BLACK]
+    by_kind = (0, pawns, board.knights, board.bishops, board.rooks, board.queens, kings)
     mg = eg = phase = 0
     non_pawn = [0, 0]                         # non-pawn material per colour (for mop-up)
     for colour, sign in ((chess.WHITE, 1), (chess.BLACK, -1)):
         own = board.occupied_co[colour]
+        not_own = ~own
         own_pawns = white_pawns if colour == chess.WHITE else black_pawns
         table_mg, table_eg = TABLE_MG[colour], TABLE_EG[colour]
         for kind in (1, 2, 3, 4, 5, 6):
-            bits = board.pieces_mask(kind, colour) & own
+            bits = by_kind[kind] & own
             if not bits:
                 continue
             count = bits.bit_count()
@@ -255,15 +266,25 @@ def evaluate(board):
                 mg += sign * BISHOP_PAIR[0]
                 eg += sign * BISHOP_PAIR[1]
             square_mg, square_eg = table_mg[kind], table_eg[kind]
+            mobility = MOBILITY[kind]
             while bits:
                 low = bits & -bits
                 square = low.bit_length() - 1
                 bits ^= low
                 mg += sign * square_mg[square]
                 eg += sign * square_eg[square]
-                mobility = MOBILITY[kind]
                 if mobility is not None:
-                    reach = (board.attacks_mask(square) & ~own).bit_count() - mobility[2]
+                    # squares this piece attacks (knight jumps / sliding lines stopped by any piece)
+                    if kind == chess.KNIGHT:
+                        attacks = KNIGHT_ATTACKS[square]
+                    else:
+                        attacks = 0
+                        if kind != chess.ROOK:
+                            attacks = DIAG_ATTACKS[square][DIAG_MASKS[square] & occupied]
+                        if kind != chess.BISHOP:
+                            attacks |= (RANK_ATTACKS[square][RANK_MASKS[square] & occupied]
+                                        | FILE_ATTACKS[square][FILE_MASKS_SLIDE[square] & occupied])
+                    reach = (attacks & not_own).bit_count() - mobility[2]
                     mg += sign * mobility[0] * reach
                     eg += sign * mobility[1] * reach
                 if kind == chess.ROOK:
