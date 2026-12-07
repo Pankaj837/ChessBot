@@ -14,7 +14,7 @@ This explains every part of `bot/bot.py` in plain language, why it is there, and
 - **Stopwatch first.** `start = time.perf_counter()` is the first line.
 - **Legal moves and a fallback.** We list `board.legal_moves` and keep `legal[0]` as the answer *before thinking*. If anything goes wrong later, we still return a legal move. With exactly one legal move we return it immediately.
 - **The time budget** (`CONFIG` section at the top):
-  - `budget = min(0.70 × time_limit, time_limit + 0.05 − 0.150)`. The referee kills us at time_limit + 50 ms; we always keep **150 ms of reserve** before that point, because we measured rare system stalls of more than 130 ms *outside* our function.
+  - `budget = min(0.80 × time_limit, time_limit + 0.05 − 0.150)`. The referee kills us at time_limit + 50 ms; we always keep **150 ms of reserve** before that point, because we measured rare system stalls of more than 130 ms *outside* our function.
   - minus 5 ms, minus 0.1 ms per move already played. The referee rebuilds the board from the whole move list before calling us, and that time counts against us but happens before our stopwatch starts.
   - minus 15% more on the first move of a game (a fresh process is slower: "cold start").
 - **`try/except BaseException`** around the whole search: even an unexpected bug returns the fallback.
@@ -79,6 +79,7 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | Null-move pruning alone | −9 Elo @0.5 s | same: still only depth ~4 |
 | Texel-tuned piece-square tables (2,000 self-play games) | −72 Elo | too few positions (142k for 768 numbers), noisy shallow games; the hold-out improvement was tiny |
 | Starting a new depth later (soft limit 62% instead of 45%) | −1 Elo | an unfinished extra depth rarely changes the move |
+| Late-move pruning (skip late quiet moves at depth ≤ 2) | −21 Elo | blind pruning hid good moves |
 | Losing captures ordered after killers in the main search | +5 Elo over 1,200 games | no measurable effect |
 | Evaluation cache | no speed gain | too few repeated evaluations |
 | Pawn shield / king on open file | +10 (inconclusive) | not adopted without proof |
@@ -94,6 +95,7 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | v3 | pawn structure, bishop pair, rook files, mop-up | +25 |
 | v4 | quiescence losing-capture pruning (+ variant profiles) | +93 |
 | v5 | mobility | +30 |
+| v6 | 80% time fraction (only changes 0.5 s / 1 s) | +45 @0.5 s |
 | **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
 
 ## 7. How we tested

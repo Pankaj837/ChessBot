@@ -16,7 +16,7 @@
 - mobility of knights, bishops, rooks and queens;
 - a mop-up term to convert won endings before the 200-ply limit.
 
-**Time and safety.** The deadline is min(70% of the limit, limit + 50 ms − 150 ms), with extra margin for the length of the move history and for the first move. The clock is checked at every node. A legal fallback move is chosen before searching, and the whole search is inside try/except, so it always returns a legal move.
+**Time and safety.** The deadline is min(80% of the limit, limit + 50 ms − 150 ms), with extra margin for the length of the move history and for the first move. The clock is checked at every node. A legal fallback move is chosen before searching, and the whole search is inside try/except, so it always returns a legal move.
 
 **Rule changes.** Every rule comes from the board object: legal moves, check, and game end via `outcome()` and `is_variant_end()`. For variant boards, shortcuts that assume normal chess are switched off, and small evaluation profiles exist for common variants (three-check, king of the hill, antichess, crazyhouse).
 
