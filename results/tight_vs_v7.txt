@@ -1,0 +1,1 @@
+cand_tight vs v7 @0.25s: 364 games  +173 =60 -131  score 55.8%  Elo +40 [+12,+69]  LLR +2.95 H1 (better) | fails A B | maxT A 0.258 B 0.297 | A d3.8/31.3knps/inner0.251 B d3.8/31.9knps/inner0.217 | avg 115 plies | checkmate:304, threefold repetition:30, 200-ply limit:19, insufficient material:8 | void 0 | 972s seed 531179869 -> results\raw\tight_vs_v7.jsonl

@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v7  (v6 + faster evaluation: identical scores, direct attack-table lookups)
+Version: v8  (v7 + tighter futility margins)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -40,8 +40,8 @@ GAME_PLY_CAP = 200          # the league declares a draw at 200 plies
 
 # Frontier pruning (shallow depths: where our search spends most of its time)
 RFP_MAX_DEPTH = 3           # reverse futility: static eval far above beta -> cut
-RFP_MARGIN = 90             # ... per ply of remaining depth
-FUTILITY_MARGIN = (0, 140, 280)   # by depth: quiet moves that cannot lift eval to alpha are skipped
+RFP_MARGIN = 70             # ... per ply of remaining depth
+FUTILITY_MARGIN = (0, 110, 220)   # by depth: quiet moves that cannot lift eval to alpha are skipped
 DELTA_MARGIN = 150          # quiescence: a capture must be able to reach alpha with this slack
 
 MATE = 30000                # score of "checkmate now"; mate in n plies = MATE - n

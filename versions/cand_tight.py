@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v7  (v6 + faster evaluation: identical scores, direct attack-table lookups)
+Version: v8  (v7 + tighter futility margins)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside

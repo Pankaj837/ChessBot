@@ -1,0 +1,1 @@
+cand_loose vs v7 @0.25s: 189 games  +64 =37 -88  score 43.7%  Elo -46 [-83,-11]  LLR -3.45 H0 (not better) | fails A B | maxT A 0.216 B 0.206 | A d3.7/33.2knps/inner0.146 B d3.8/32.8knps/inner0.145 | avg 110 plies | checkmate:152, threefold repetition:16, 200-ply limit:15, insufficient material:6 | void 0 | 485s seed 938621711 -> results\raw\loose_vs_v7.jsonl
