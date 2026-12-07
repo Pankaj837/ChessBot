@@ -36,6 +36,7 @@ Our bot assumes normal chess in a few places, but **only when `type(board) is ch
 | `evaluate` | material/PST values of normal chess | add a **variant profile** (below) |
 | frontier pruning, delta pruning, hash-move shortcut | off in strict mode already | can be re-enabled per variant after an A/B test |
 | `GAME_PLY_CAP` | 200 plies | change if the organisers change it |
+| `evaluate` mobility (attack tables) | pieces move as in normal chess | if a rule changes how a piece moves, use `board.attacks_mask(square)` there instead (slower, rule-aware); legality is never affected |
 
 ## Hour 3–12: variant evaluation profile (only if it tests better)
 Add the smallest possible change in `evaluate()`, keyed on the board class, e.g. `if board.uci_variant == "NAME": ...`. Prepared ideas for likely rule families:
