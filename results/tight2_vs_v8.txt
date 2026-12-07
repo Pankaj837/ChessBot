@@ -1,0 +1,1 @@
+cand_tight2 vs v8 @0.25s: 505 games  +194 =85 -226  score 46.8%  Elo -23 [-50,+4]  LLR -3.53 H0 (not better) | fails A B{'timeout': 1} | maxT A 0.260 B 0.294 | A d2.9/10.9knps/inner0.160 B d2.8/10.9knps/inner0.160 | avg 115 plies | checkmate:419, threefold repetition:35, 200-ply limit:29, insufficient material:18 | void 0 | 1439s seed 364416973 -> results\raw\tight2_vs_v8.jsonl
