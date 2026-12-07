@@ -1,0 +1,1 @@
+cand_soft62 vs v3 @0.25s: 800 games  +338 =121 -341  score 49.8%  Elo -1 [-23,+20]  LLR -1.90 - | fails A B | maxT A 0.258 B 0.234 | A d2.6/11.0knps/inner0.155 B d2.5/11.0knps/inner0.157 | avg 113 plies | checkmate:679, threefold repetition:49, 200-ply limit:42, insufficient material:24 | void 0 | 2372s seed 271403420 -> results\raw\soft62_vs_v3.jsonl

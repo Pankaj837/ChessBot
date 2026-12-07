@@ -1,0 +1,46 @@
+Created submission.zip with 2 file(s):
+   bot.py
+   README.md
+Size: 9 KB
+
+Now validating it exactly as the arena will run it...
+
+================================================================
+ Chessbot League submission validator
+================================================================
+
+[1/7] Structure
+   OK    bot.py found, 30 KB (limit 100 KB)
+   OK    README.md found
+
+[2/7] Code scan
+   OK    only allowed imports and calls
+
+[3/7] Loading bot.py
+   OK    imported in 0.31s (limit 5s), get_move found
+
+[4/7] Edge cases (0.25s per move)
+   OK    only one legal move (in check): played Kxg2 in 0.000s
+   OK    pawn promotion: played a8=Q in 0.102s
+   OK    en passant: played Ke2 in 0.094s
+   OK    Chess960 castling: played e4 in 0.108s
+   OK    Black to move, mate in one available: played Qb1# in 0.003s
+
+[5/7] Full games vs house level 1 (0.25s per move)
+   OK    as White, position #676: 1-0 (checkmate, 39 plies), max think 0.145s
+   OK    as Black, position #676: 0-1 (checkmate, 34 plies), max think 0.145s
+
+[6/7] Rule-agnostic check (warning only)
+   OK    played legal moves under 8 different rule sets
+
+[7/7] Memory
+   WARN  memory can't be measured on Windows. Keep big tables well under 256 MB
+
+================================================================
+ PASSED: this submission will run in the arena.
+ (1 warning(s) above, worth a look.)
+ (24s)
+================================================================
+
+Rename submission.zip to your team name (e.g. QueenQuants.zip) and upload it on the Google Form: https://forms.gle/dnDAx7e1S3yJsFrh9
+You only get ONE submission per team.

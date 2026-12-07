@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v3+variants  (v3 + variant evaluation profiles for the finals)
+Version: v4  (alpha-beta + PVS + TT + quiescence with losing-capture pruning + frontier pruning + tapered eval + variant profiles)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -542,6 +542,10 @@ class Searcher:
                 victim = board.piece_type_at(move.to_square) or chess.PAWN
                 if stand + MATERIAL_EG[victim] + DELTA_MARGIN <= alpha:
                     continue        # delta pruning: even winning this piece cannot reach alpha
+                attacker = board.piece_type_at(move.from_square) or 0
+                if (PIECE_VALUE[attacker] > PIECE_VALUE[victim]
+                        and board.is_attacked_by(not board.turn, move.to_square)):
+                    continue        # losing capture: a bigger piece takes a smaller, defended one
             board.push(move)
             score = -self.quiesce(board, -beta, -alpha, ply + 1)
             board.pop()

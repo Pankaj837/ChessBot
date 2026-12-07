@@ -1,0 +1,1 @@
+cand_qsee vs v3 @0.25s: 160 games  +88 =26 -46  score 63.1%  Elo +93 [+46,+145]  LLR +2.98 H1 (better) | fails A B | maxT A 0.249 B 0.256 | A d2.9/12.5knps/inner0.155 B d2.7/11.5knps/inner0.150 | avg 114 plies | checkmate:134, threefold repetition:13, 200-ply limit:8, insufficient material:5 | void 0 | 452s seed 215423268 -> results\raw\qsee_vs_v3.jsonl
