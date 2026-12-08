@@ -1,0 +1,2 @@
+cand_asp25 vs v9 @0.25s: 1000 games  +405 =193 -402  score 50.1%  Elo +1 [-17,+19]  LLR -2.14 - | fails A B | maxT A 0.252 B 0.252 | A d3.8/32.1knps/inner0.152 B d3.8/32.1knps/inner0.151 | avg 115 pli
+cand_asp70 vs v9 @0.25s: 451 games  +177 =75 -199  score 47.6%  Elo -17 [-43,+9]  LLR -3.08 H0 (not better) | fails A{'timeout': 1} B | maxT A 0.247 B 0.249 | A d3.8/32.0knps/inner0.157 B d3.8/32.0knp

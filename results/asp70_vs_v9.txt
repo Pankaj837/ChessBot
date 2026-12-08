@@ -1,0 +1,1 @@
+cand_asp70 vs v9 @0.25s: 451 games  +177 =75 -199  score 47.6%  Elo -17 [-43,+9]  LLR -3.08 H0 (not better) | fails A{'timeout': 1} B | maxT A 0.247 B 0.249 | A d3.8/32.0knps/inner0.157 B d3.8/32.0knps/inner0.146 | avg 113 plies | checkmate:375, threefold repetition:42, 200-ply limit:21, insufficient material:12 | void 0 | 1166s seed 286652698 -> results\raw\asp70_vs_v9.jsonl

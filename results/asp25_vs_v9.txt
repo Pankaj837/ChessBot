@@ -1,0 +1,1 @@
+cand_asp25 vs v9 @0.25s: 1000 games  +405 =193 -402  score 50.1%  Elo +1 [-17,+19]  LLR -2.14 - | fails A B | maxT A 0.252 B 0.252 | A d3.8/32.1knps/inner0.152 B d3.8/32.1knps/inner0.151 | avg 115 plies | checkmate:807, threefold repetition:88, 200-ply limit:60, insufficient material:38 | void 0 | 2616s seed 339570254 -> results\raw\asp25_vs_v9.jsonl
