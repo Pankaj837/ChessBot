@@ -1,0 +1,1 @@
+cand_ttdepth vs v10 @0.25s: 1000 games  +431 =159 -410  score 51.0%  Elo +7 [-10,+25]  LLR -0.68 - | fails A B{'timeout': 1} | maxT A 0.309 B 0.205 | A d2.8/10.2knps/inner0.199 B d2.7/10.2knps/inner0.161 | avg 113 plies | checkmate:840, threefold repetition:61, 200-ply limit:56, insufficient material:28 | void 0 | 2817s seed 73366299 -> results\raw\ttdepth_vs_v10.jsonl
