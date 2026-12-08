@@ -1,17 +1,24 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
-
-Version: v9  (v8 + aspiration windows at the root)
+Author: Pankaj Gurjar (24B0328). Version: v9.
 
 How a move is chosen (big picture):
-  1. get_move() starts a stopwatch and computes a hard deadline well inside
-     the time limit (the referee also counts time spent outside our function).
-  2. A legal fallback move is ready before any thinking starts.
-  3. The Searcher looks 1, 2, 3, ... plies ahead (iterative deepening) with a
-     negamax alpha-beta search (principal variation search), a transposition
-     table, and a capture-only quiescence search at the horizon.
-  4. Whatever happens (timeout, bug, unknown rules), we return a move that is
-     in board.legal_moves.
+  1. get_move() starts a stopwatch, keeps a legal fallback move ready, and sets a
+     hard deadline well inside the time limit (the referee also counts time spent
+     outside our function, so we always keep >= 150 ms in reserve).
+  2. Searcher.think() runs iterative deepening (depth 1, 2, 3, ...) until the
+     deadline, with aspiration windows around the previous score from depth 3 on.
+  3. Searcher.negamax() is an alpha-beta search (principal variation search) with
+     a transposition table, hash move first, MVV-LVA captures, killer moves and
+     the history heuristic, plus reverse-futility and futility pruning near the
+     leaves. Repetitions, the 50-move rule and the league's 200-ply cap are draws.
+  4. Searcher.quiesce() keeps searching captures/promotions at the horizon, with
+     delta pruning and skipping obviously losing captures.
+  5. evaluate() is a tapered middlegame/endgame score: material + our own
+     piece-square formulas, pawn structure, bishop pair, rook files, mobility and
+     a mop-up term (variant profiles adjust it under changed rules).
+  6. Whatever happens (timeout, bug, unknown rules), the answer is a move from
+     board.legal_moves.
 
 Rules are NEVER hard-coded: moves, check and game end all come from the board
 object we are given (it may be a rule-variant subclass in the finals).
@@ -26,12 +33,14 @@ import chess
 # ----------------------------------------------------------------------------
 # CONFIG
 # ----------------------------------------------------------------------------
-HARD_FRACTION = 0.80        # stop searching at this fraction of time_limit ...
-STALL_RESERVE = 0.150       # ... and always keep this many seconds before the referee's kill point
-REFEREE_TOLERANCE = 0.05    # (the kill point is time_limit + 50 ms)
-BASE_MARGIN = 0.005         # ... minus a fixed safety margin (seconds) ...
-PER_PLY_MARGIN = 0.0001     # ... minus this per ply of game history (board rebuild cost)
-COLD_START_MARGIN = 0.15    # extra fraction held back on the first move of a process
+# Time budget = min(HARD_FRACTION * time_limit, time_limit + REFEREE_TOLERANCE - STALL_RESERVE)
+#               - BASE_MARGIN - PER_PLY_MARGIN * (plies played) [- COLD_START_MARGIN * time_limit on move 1]
+HARD_FRACTION = 0.80        # use at most this fraction of time_limit
+REFEREE_TOLERANCE = 0.05    # the referee kills a bot at time_limit + 50 ms ...
+STALL_RESERVE = 0.150       # ... we always stop at least this long before that point
+BASE_MARGIN = 0.005         # fixed safety margin (seconds)
+PER_PLY_MARGIN = 0.0001     # per ply of game history: the referee rebuilds the board from all moves
+COLD_START_MARGIN = 0.15    # extra share held back on the first move of a fresh process
 SOFT_FRACTION = 0.45        # do not START a new depth after this share of the budget
 MAX_DEPTH = 64
 MAX_PLY = 96                # hard cap on recursion (search + quiescence)

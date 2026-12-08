@@ -1,0 +1,3 @@
+stress v9 @0.25s load=0: 1252 moves, 0 FAILS, max 0.146s p99 0.145s (kill at 0.30s, headroom 0.154s), peak RSS 21 MB, import max 0.37s, 142s
+stress v9 @0.5s load=0: 752 moves, 0 FAILS, max 0.396s p99 0.395s (kill at 0.55s, headroom 0.154s), peak RSS 27 MB, import max 0.23s, 216s
+stress v9 @1.0s load=0: 503 moves, 0 FAILS, max 0.796s p99 0.795s (kill at 1.05s, headroom 0.254s), peak RSS 39 MB, import max 0.22s, 283s
