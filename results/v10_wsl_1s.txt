@@ -1,0 +1,3 @@
+v10 vs v9 @1.0s: 30 games  +12 =5 -13  score 48.3%  Elo -12 [-99,+74]  LLR -0.23 - | fails A B | maxT A 0.796 B 0.797 | A d5.3/28.4knps/inner0.795 B d5.3/29.8knps/inner0.795 | avg 110 plies | checkmate:25, stalemate:2, threefold repetition:1, insufficient material:1 | void 0 | 2059s seed 2020 -> results/raw/wsl_v10_vs_v9_1s.jsonl
+1836 moves: outside overhead median 1.6 ms, p99 4.8 ms, p99.9 7.2 ms, max 27.4 ms; >50ms: 0, >100ms: 0
+worst: [(0.027399999999999994, 0.1176, 4, 69), (0.007199999999999984, 0.7644, 11, 70), (0.006399999999999961, 0.7902, 20, 56), (0.006300000000000083, 0.7939, 13, 37), (0.006299999999999972, 0.3797, 14, 79)]
