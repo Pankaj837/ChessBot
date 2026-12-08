@@ -1,0 +1,1 @@
+cand_kp05 vs v10 @0.25s: 397 games  +148 =80 -169  score 47.4%  Elo -18 [-46,+9]  LLR -3.00 H0 (not better) | fails A B | maxT A 0.263 B 0.248 | A d3.9/30.7knps/inner0.156 B d3.8/30.7knps/inner0.146 | avg 117 plies | checkmate:317, threefold repetition:34, 200-ply limit:24, insufficient material:17 | void 0 | 1063s seed 652668598 -> results\raw\kp05_vs_v10.jsonl

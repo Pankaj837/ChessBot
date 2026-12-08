@@ -1,0 +1,1 @@
+cand_kp15 vs v10 @0.25s: 1000 games  +417 =185 -398  score 50.9%  Elo +7 [-12,+25]  LLR -0.79 - | fails A{'timeout': 1} B | maxT A 0.279 B 0.267 | A d3.8/30.3knps/inner0.151 B d3.8/30.3knps/inner0.167 | avg 112 plies | checkmate:814, threefold repetition:94, 200-ply limit:47, insufficient material:33 | void 0 | 2553s seed 131801437 -> results\raw\kp15_vs_v10.jsonl
