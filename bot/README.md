@@ -3,7 +3,7 @@
 **Member:** Pankaj Gurjar (24B0328), a one-person team
 
 ## Our approach
-**Search.** Iterative-deepening negamax alpha-beta with principal variation search, using only python-chess for the rules. It is backed by:
+**Search.** Iterative-deepening negamax alpha-beta with principal variation search and aspiration windows, using only python-chess for the rules. It is backed by:
 - a transposition table: a dictionary keyed by the board's own position key, capped in size;
 - a quiescence search on captures and promotions, which skips captures that obviously lose material and uses delta pruning;
 - move ordering: hash move first (tried before full move generation), then captures by MVV-LVA, killer moves and the history heuristic;

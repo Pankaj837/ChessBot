@@ -1,0 +1,2 @@
+cand_asp vs v8 @0.25s: 600 games  +276 =102 -222  score 54.5%  Elo +31 [+6,+57]  LLR +2.65 - | fails A B | maxT A 0.232 B 0.253 | A d2.8/10.7knps/inner0.182 B d2.8/10.8knps/inner0.182 | avg 114 plies | checkmate:498, thr
+cand_asp vs v8 @0.5s: 400 games  +175 =87 -138  score 54.6%  Elo +32 [+2,+63]  LLR +1.89 - | fails A B | maxT A 0.487 B 0.497 | A d4.4/22.0knps/inner0.421 B d4.4/22.2knps/inner0.418 | avg 122 plies | checkmate:313, three

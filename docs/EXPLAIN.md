@@ -32,6 +32,9 @@ This explains every part of `bot/bot.py` in plain language, why it is there, and
 ### 3.1 Iterative deepening (`Searcher.think`)
 Search depth 1, then 2, then 3... Each iteration reuses what the previous one learned (best move first, transposition table). When time runs out mid-iteration we keep the best completed answer. If the new iteration already found a move that beats the previous best (the previous best is always searched first), we take it. We don't *start* a new depth after 45% of the budget, since it would almost certainly not finish.
 
+### 3.1b Aspiration windows (`Searcher.think`)  [v9: +33 Elo]
+From depth 3 on, we guess that the new score will be close to the previous iteration's and search the root with a narrow window (previous score ± 45). Narrow windows cut more. If the true score falls outside the window (fail-low or fail-high), we re-search with the full window. The root's TT entry is then stored as a bound, not an exact score.
+
 ### 3.2 Negamax alpha-beta with PVS (`Searcher.negamax`)
 - **Negamax:** "my score = minus the opponent's best score", so one function handles both sides.
 - **Alpha-beta:** alpha = the best score we are already guaranteed, beta = the most the opponent will allow. When a move scores ≥ beta the opponent would never allow this line, so we stop (a "cutoff"). With good move ordering this searches roughly the square root of the full tree.
@@ -90,6 +93,9 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | Passed-pawn bonus ×1.3 | −5 | — |
 | Counter-move heuristic | −6 | — |
 | Endgame draw-scaling | −35 | — |
+| Razoring | −7 | — |
+| TT probe inside quiescence | −2 | — |
+| History penalty for failed quiet moves | −24 | — |
 | King danger (attacks on the king zone) | −7 Elo | the cost wasn't repaid at our depth |
 
 ## 6. Strength progression (A/B tests vs the previous version, 0.25 s/move)
@@ -104,7 +110,8 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | v5 | mobility | +30 |
 | v6 | 80% time fraction (only changes 0.5 s / 1 s) | +45 @0.5 s |
 | v7 | same evaluation, computed 18% faster (direct attack-table lookups) | identical play, +7% nodes/s |
-| **v8 (final)** | tighter futility margins (reverse futility 70/ply; futility 110/220) | +40, confirmed +29 @0.25 s; neutral @0.5 s |
+| v8 | tighter futility margins (reverse futility 70/ply; futility 110/220) | +40, confirmed +29 @0.25 s; neutral @0.5 s |
+| **v9** | aspiration windows at the root (±45 cp, full re-search on failure) | **+33 [+15, +50]** (1,131 games), +32 @0.5 s |
 | **v8 absolute** | | **62.5% vs kit stockfish1500, 8.3% vs stockfish2100 (≈1600–1700 on that scale); 100% vs house level 2** |
 | **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
 

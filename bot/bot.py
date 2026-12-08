@@ -1,7 +1,7 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
 
-Version: v8  (v7 + tighter futility margins)
+Version: v9  (v8 + aspiration windows at the root)
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch and computes a hard deadline well inside
@@ -42,6 +42,7 @@ GAME_PLY_CAP = 200          # the league declares a draw at 200 plies
 RFP_MAX_DEPTH = 3           # reverse futility: static eval far above beta -> cut
 RFP_MARGIN = 70             # ... per ply of remaining depth
 FUTILITY_MARGIN = (0, 110, 220)   # by depth: quiet moves that cannot lift eval to alpha are skipped
+ASPIRATION = 45             # root aspiration half-width (centipawns)
 DELTA_MARGIN = 150          # quiescence: a capture must be able to reach alpha with this slack
 
 MATE = 30000                # score of "checkmate now"; mate in n plies = MATE - n
@@ -585,9 +586,9 @@ class Searcher:
                         break
         return best
 
-    def search_root(self, board, moves, depth, first):
-        """One iteration at the root. Returns (best_move, score); raises OutOfTime."""
-        alpha, beta = -INF, INF
+    def search_root(self, board, moves, depth, first, alpha=-INF, beta=INF):
+        """One iteration at the root within (alpha, beta). Returns (best_move, score); raises OutOfTime."""
+        window_low, window_high = alpha, beta
         best, best_move = -INF, None
         root_key = position_key(board)
         self.keys = self.history_keys + [root_key]
@@ -606,7 +607,8 @@ class Searcher:
                 best, best_move = score, move
                 self.partial_best = move        # usable even if this iteration is cut short
                 alpha = max(alpha, score)
-        self.table[root_key] = (depth, to_table_score(best, 0), EXACT, pack_move(best_move))
+        bound = EXACT if window_low < best < window_high else (LOWER if best >= window_high else UPPER)
+        self.table[root_key] = (depth, to_table_score(best, 0), bound, pack_move(best_move))
         return best_move, best
 
     def collect_history(self, board):
@@ -638,12 +640,20 @@ class Searcher:
             if remembered in moves:
                 best_move = remembered
         start_len = len(board.move_stack)
+        last_score = 0
         for depth in range(1, MAX_DEPTH + 1):
             if depth > 1 and time.perf_counter() > soft_deadline:
                 break
             self.partial_best = None
             try:
-                move, score = self.search_root(board, moves, depth, best_move)
+                if depth >= 3 and abs(last_score) < MATE_BOUND:
+                    # aspiration window: expect a score near the last one; widen only if wrong
+                    low, high = last_score - ASPIRATION, last_score + ASPIRATION
+                    move, score = self.search_root(board, moves, depth, best_move, low, high)
+                    if score <= low or score >= high:
+                        move, score = self.search_root(board, moves, depth, move if score >= high else best_move)
+                else:
+                    move, score = self.search_root(board, moves, depth, best_move)
             except OutOfTime:
                 # a move that beat the previous best (searched first) is trustworthy
                 if self.partial_best is not None:
@@ -652,7 +662,7 @@ class Searcher:
             finally:
                 while len(board.move_stack) > start_len:   # undo anything left on the board
                     board.pop()
-            best_move, depth_done = move, depth
+            best_move, depth_done, last_score = move, depth, score
             if abs(score) > MATE_BOUND:                   # forced mate found: stop early
                 break
         return best_move, depth_done
