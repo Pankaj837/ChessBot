@@ -1,2 +1,4 @@
 cand_razor vs v8 @0.25s: 782 games  +320 =127 -335  score 49.0%  Elo -7 [-28,+15]  LLR -2.70 - | fails A B{'timeout': 1} | maxT A 0.259 B 0.311 | A d2.9/11.5knps/inner0.191 B d2.8/11.3knps/inner0.169 
 cand_asp vs v8 @0.25s: 531 games  +246 =90 -195  score 54.8%  Elo +34 [+9,+59]  LLR +3.02 H1 (better) | fails A{'timeout': 3} B{'timeout': 1} | maxT A 0.240 B 0.281 | A d2.8/10.6knps/inner0.199 B d2.8
+cand_qstt vs v8 @0.25s: 940 games  +388 =158 -394  score 49.7%  Elo -2 [-20,+16]  LLR -2.96 H0 (not better) | fails A{'timeout': 2} B{'timeout': 1} | maxT A 0.280 B 0.241 | A d2.8/10.7knps/inner0.176 
+cand_malus vs v8 @0.25s: 488 games  +185 =84 -219  score 46.5%  Elo -24 [-53,+4]  LLR -3.30 H0 (not better) | fails A{'timeout': 1} B | maxT A 0.300 B 0.253 | A d3.0/15.4knps/inner0.182 B d3.0/15.6knp

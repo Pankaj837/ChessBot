@@ -1,0 +1,1 @@
+cand_malus vs v8 @0.25s: 488 games  +185 =84 -219  score 46.5%  Elo -24 [-53,+4]  LLR -3.30 H0 (not better) | fails A{'timeout': 1} B | maxT A 0.300 B 0.253 | A d3.0/15.4knps/inner0.182 B d3.0/15.6knps/inner0.181 | avg 116 plies | checkmate:403, threefold repetition:35, 200-ply limit:27, insufficient material:14 | void 0 | 1390s seed 56603635 -> results\raw\malus_vs_v8.jsonl
