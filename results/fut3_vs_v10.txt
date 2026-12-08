@@ -1,0 +1,1 @@
+cand_fut3 vs v10 @0.25s: 957 games  +407 =131 -419  score 49.4%  Elo -4 [-24,+15]  LLR -2.94 - | fails A{'timeout': 1} B | maxT A 0.307 B 0.258 | A d2.8/10.7knps/inner0.166 B d2.7/10.7knps/inner0.158 | avg 109 plies | checkmate:825, threefold repetition:58, 200-ply limit:40, insufficient material:26 | void 0 | 2605s seed 686361420 -> results\raw\fut3_vs_v10.jsonl

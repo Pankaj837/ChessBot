@@ -1,0 +1,1 @@
+cand_rfp4 vs v10 @0.25s: 559 games  +264 =82 -213  score 54.6%  Elo +32 [+7,+59]  LLR +2.61 - | fails A B | maxT A 0.254 B 0.240 | A d2.8/10.5knps/inner0.153 B d2.8/10.5knps/inner0.158 | avg 112 plies | checkmate:477, threefold repetition:40, 200-ply limit:26, insufficient material:13 | void 0 | 1566s seed 691741419 -> results\raw\rfp4_vs_v10.jsonl
