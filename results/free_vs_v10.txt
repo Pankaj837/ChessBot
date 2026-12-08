@@ -1,0 +1,1 @@
+cand_free vs v10 @0.25s: 1000 games  +424 =186 -390  score 51.7%  Elo +12 [-6,+30]  LLR +0.44 - | fails A B{'timeout': 1} | maxT A 0.286 B 0.284 | A d3.8/30.4knps/inner0.156 B d3.8/30.5knps/inner0.149 | avg 113 plies | checkmate:813, threefold repetition:85, 200-ply limit:63, insufficient material:32 | void 0 | 2589s seed 342263692 -> results\raw\free_vs_v10.jsonl

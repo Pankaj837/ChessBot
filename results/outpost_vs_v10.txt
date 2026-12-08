@@ -1,0 +1,1 @@
+cand_outpost vs v10 @0.25s: 1000 games  +434 =184 -382  score 52.6%  Elo +18 [+0,+36]  LLR +1.95 - | fails A B | maxT A 0.289 B 0.237 | A d3.8/30.0knps/inner0.157 B d3.8/30.5knps/inner0.156 | avg 113 plies | checkmate:816, threefold repetition:86, 200-ply limit:58, insufficient material:32 | void 0 | 2587s seed 296779966 -> results\raw\outpost_vs_v10.jsonl
