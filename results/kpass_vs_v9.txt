@@ -1,0 +1,1 @@
+cand_kpass vs v9 @0.25s: 1000 games  +441 =182 -377  score 53.2%  Elo +22 [+4,+40]  LLR +2.91 - | fails A{'timeout': 2} B | maxT A 0.271 B 0.243 | A d3.8/30.6knps/inner0.156 B d3.8/32.0knps/inner0.165 | avg 113 plies | checkmate:816, threefold repetition:87, 200-ply limit:61, insufficient material:25 | void 0 | 2590s seed 978549195 -> results\raw\kpass_vs_v9.jsonl

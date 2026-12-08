@@ -1,0 +1,1 @@
+cand_iir vs v9 @0.25s: 473 games  +179 =95 -199  score 47.9%  Elo -15 [-41,+10]  LLR -3.08 H0 (not better) | fails A B | maxT A 0.235 B 0.287 | A d3.9/32.1knps/inner0.153 B d3.8/32.1knps/inner0.161 | avg 113 plies | checkmate:378, threefold repetition:51, 200-ply limit:25, insufficient material:15 | void 0 | 1227s seed 791459987 -> results\raw\iir_vs_v9.jsonl
