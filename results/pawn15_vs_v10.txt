@@ -1,0 +1,1 @@
+cand_pawn15 vs v10 @0.25s: 561 games  +224 =86 -251  score 47.6%  Elo -16 [-40,+8]  LLR -3.52 H0 (not better) | fails A B | maxT A 0.257 B 0.243 | A d3.9/30.7knps/inner0.171 B d3.8/30.6knps/inner0.164 | avg 116 plies | checkmate:475, 200-ply limit:37, threefold repetition:32, insufficient material:13 | void 0 | 1486s seed 32755950 -> results\raw\pawn15_vs_v10.jsonl

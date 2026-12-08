@@ -1,0 +1,1 @@
+cand_bp15 vs v10 @0.25s: 1000 games  +439 =167 -394  score 52.2%  Elo +16 [-2,+33]  LLR +1.39 - | fails A B | maxT A 0.247 B 0.250 | A d3.8/30.5knps/inner0.147 B d3.8/30.5knps/inner0.151 | avg 113 plies | checkmate:833, threefold repetition:81, 200-ply limit:46, insufficient material:30 | void 0 | 2576s seed 10747808 -> results\raw\bp15_vs_v10.jsonl
