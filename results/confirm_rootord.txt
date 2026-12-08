@@ -1,0 +1,2 @@
+cand_rootord vs v9 @0.25s: 600 games  +251 =111 -238  score 51.1%  Elo +8 [-17,+32]  LLR -0.32 - | fails A B | maxT A 0.224 B 0.225 | A d3.8/31.8knps/inner0.165 B d3.8/31.7knps/inner0.153 | avg 115 pl
+cand_rootord vs v9 @0.5s: 400 games  +160 =72 -168  score 49.0%  Elo -7 [-38,+24]  LLR -1.37 - | fails A B | maxT A 0.496 B 0.488 | A d4.7/29.4knps/inner0.400 B d4.7/29.4knps/inner0.400 | avg 118 plie
