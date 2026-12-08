@@ -12,7 +12,7 @@
 
 **Evaluation.** A tapered (middlegame/endgame) score:
 - material plus piece-square bonuses generated from our own formulas (centralisation, pawn advancement, king shelter in the middlegame, king activity in the endgame);
-- pawn structure (doubled, isolated and passed pawns, cached), bishop pair and rooks on open files;
+- pawn structure (doubled, isolated and passed pawns, cached), king support of passed pawns in the endgame, bishop pair and rooks on open files;
 - mobility of knights, bishops, rooks and queens;
 - a mop-up term to convert won endings before the 200-ply limit.
 

@@ -68,6 +68,7 @@ A position counts as a draw if the game is at ply 200 (the league's cap), the 50
 - **Pawn structure** [v3: +25 Elo together with the next three]: doubled and isolated pawns are penalised; passed pawns (no enemy pawn in front on the same or neighbouring files) get a bonus growing with their rank, much bigger in the endgame. Cached by the two pawn bitboards, since pawn structures repeat a lot during a search.
 - **Bishop pair** bonus; **rooks** on open (no pawns) or half-open (no own pawns) files.
 - **Mop-up**: with a big material lead, few pieces left and no enemy pawns, a bonus for pushing the losing king to the edge and bringing our king closer, so the bot actually mates before ply 200.
+- **King support of passed pawns** [v10: +19 Elo]: in the endgame, for each passed pawn, a bonus that grows with the pawn's rank when the enemy king is far from the square in front of it (it can't stop the pawn) and our own king is close (it escorts the pawn).
 - **Mobility** [v5: +30 Elo]: for each knight, bishop, rook and queen, the number of squares it attacks that aren't occupied by our own pieces (`board.attacks_mask`), minus a typical count so material stays calibrated.
 
 ### 4.1 Variant profiles (finals readiness)
@@ -96,6 +97,10 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | Razoring | −7 | — |
 | TT probe inside quiescence | −2 | — |
 | History penalty for failed quiet moves | −24 | — |
+| Aspiration width ±25 / ±70 (vs ±45) | +1 / −17 | ±45 kept |
+| Root moves ordered by previous scores | +38 first, then +8 / −7 on fresh positions | failed confirmation |
+| Tempo 20 (vs 10) | +3 | — |
+| Internal iterative reduction | −15 | — |
 | King danger (attacks on the king zone) | −7 Elo | the cost wasn't repaid at our depth |
 
 ## 6. Strength progression (A/B tests vs the previous version, 0.25 s/move)
@@ -111,7 +116,8 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | v6 | 80% time fraction (only changes 0.5 s / 1 s) | +45 @0.5 s |
 | v7 | same evaluation, computed 18% faster (direct attack-table lookups) | identical play, +7% nodes/s |
 | v8 | tighter futility margins (reverse futility 70/ply; futility 110/220) | +40, confirmed +29 @0.25 s; neutral @0.5 s |
-| **v9** | aspiration windows at the root (±45 cp, full re-search on failure) | **+33 [+15, +50]** (1,131 games), +32 @0.5 s |
+| v9 | aspiration windows at the root (±45 cp, full re-search on failure) | **+33 [+15, +50]** (1,131 games), +32 @0.5 s |
+| **v10** | king support of passed pawns in the endgame | **+19 [+4, +33]** (1,600 games), +10 @0.5 s |
 | **v8 absolute** | | **62.5% vs kit stockfish1500, 8.3% vs stockfish2100 (≈1600–1700 on that scale); 100% vs house level 2** |
 | **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
 

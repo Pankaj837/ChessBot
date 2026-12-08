@@ -1,6 +1,6 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
-Author: Pankaj Gurjar (24B0328). Version: v9.
+Author: Pankaj Gurjar (24B0328). Version: v10.
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch, keeps a legal fallback move ready, and sets a
@@ -15,8 +15,8 @@ How a move is chosen (big picture):
   4. Searcher.quiesce() keeps searching captures/promotions at the horizon, with
      delta pruning and skipping obviously losing captures.
   5. evaluate() is a tapered middlegame/endgame score: material + our own
-     piece-square formulas, pawn structure, bishop pair, rook files, mobility and
-     a mop-up term (variant profiles adjust it under changed rules).
+     piece-square formulas, pawn structure, king support of passed pawns, bishop pair,
+     rook files, mobility and a mop-up term (variant profiles adjust it under changed rules).
   6. Whatever happens (timeout, bug, unknown rules), the answer is a move from
      board.legal_moves.
 

@@ -1,6 +1,6 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
-Author: Pankaj Gurjar (24B0328). Version: v9.
+Author: Pankaj Gurjar (24B0328). Version: v10.
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch, keeps a legal fallback move ready, and sets a
@@ -15,8 +15,8 @@ How a move is chosen (big picture):
   4. Searcher.quiesce() keeps searching captures/promotions at the horizon, with
      delta pruning and skipping obviously losing captures.
   5. evaluate() is a tapered middlegame/endgame score: material + our own
-     piece-square formulas, pawn structure, bishop pair, rook files, mobility and
-     a mop-up term (variant profiles adjust it under changed rules).
+     piece-square formulas, pawn structure, king support of passed pawns, bishop pair,
+     rook files, mobility and a mop-up term (variant profiles adjust it under changed rules).
   6. Whatever happens (timeout, bug, unknown rules), the answer is a move from
      board.legal_moves.
 
@@ -185,6 +185,8 @@ ROOK_OPEN_FILE = (22, 10)
 ROOK_HALF_OPEN_FILE = (10, 6)
 # mobility: (mg weight, eg weight, typical number of reachable squares, subtracted to keep material calibrated)
 MOBILITY = (None, None, (4, 4, 4), (4, 5, 6), (2, 4, 6), (1, 2, 12), None)
+KING_PASSER_ENEMY = 4       # endgame: per rank of the passer x enemy king distance to its front square
+KING_PASSER_OWN = 2         # ... minus our own king's distance
 MOPUP_EDGE = 10                     # winning side: push the lone king to the edge ...
 MOPUP_CLOSE = 4                     # ... and bring our own king close
 
@@ -217,6 +219,7 @@ def pawn_structure(white_pawns, black_pawns):
     if cached is not None:
         return cached
     mg = eg = 0
+    passers = [0, 0]
     for colour, sign, own, enemy in ((chess.WHITE, 1, white_pawns, black_pawns),
                                      (chess.BLACK, -1, black_pawns, white_pawns)):
         for f in range(8):
@@ -233,13 +236,14 @@ def pawn_structure(white_pawns, black_pawns):
             sq = low.bit_length() - 1
             bits ^= low
             if not enemy & PASSED_SPAN[colour][sq]:
+                passers[colour] |= low
                 rank = chess.square_rank(sq) if colour == chess.WHITE else 7 - chess.square_rank(sq)
                 mg += sign * PASSED_PAWN_MG[rank]
                 eg += sign * PASSED_PAWN_EG[rank]
     if len(PAWN_CACHE) > PAWN_CACHE_MAX:
         PAWN_CACHE.clear()
-    PAWN_CACHE[key] = (mg, eg)
-    return mg, eg
+    PAWN_CACHE[key] = (mg, eg, passers[chess.WHITE], passers[chess.BLACK])
+    return PAWN_CACHE[key]
 
 
 # Attack lookups straight from python-chess's precomputed tables (same result as
@@ -305,9 +309,27 @@ def evaluate(board):
                     elif not own_pawns & file_mask:
                         mg += sign * ROOK_HALF_OPEN_FILE[0]
                         eg += sign * ROOK_HALF_OPEN_FILE[1]
-    pawn_mg, pawn_eg = pawn_structure(white_pawns, black_pawns)
+    pawn_mg, pawn_eg, white_passers, black_passers = pawn_structure(white_pawns, black_pawns)
     mg += pawn_mg
     eg += pawn_eg
+    # Endgame king activity around passed pawns: our king should escort them, theirs should block.
+    if (white_passers or black_passers) and kings:
+        for colour, sign, passers_bb in ((chess.WHITE, 1, white_passers), (chess.BLACK, -1, black_passers)):
+            own_king = kings & board.occupied_co[colour]
+            enemy_king = kings & board.occupied_co[not colour]
+            if not passers_bb or not own_king or not enemy_king:
+                continue
+            own_sq, enemy_sq = own_king.bit_length() - 1, enemy_king.bit_length() - 1
+            step = 8 if colour == chess.WHITE else -8
+            while passers_bb:
+                low = passers_bb & -passers_bb
+                sq = low.bit_length() - 1
+                passers_bb ^= low
+                front = sq + step                       # the square the pawn advances to
+                if 0 <= front < 64:
+                    rank = chess.square_rank(sq) if colour == chess.WHITE else 7 - chess.square_rank(sq)
+                    eg += sign * rank * (KING_PASSER_ENEMY * chess.square_distance(enemy_sq, front)
+                                         - KING_PASSER_OWN * chess.square_distance(own_sq, front))
     phase = min(phase, PHASE_TOTAL)
     # mop-up: a big material lead with few pieces left -> drive the losing king to the edge
     if phase <= 8 and kings:
