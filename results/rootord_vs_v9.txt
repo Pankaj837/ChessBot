@@ -1,0 +1,1 @@
+cand_rootord vs v9 @0.25s: 455 games  +210 =86 -159  score 55.6%  Elo +38 [+11,+66]  LLR +2.99 H1 (better) | fails A B | maxT A 0.208 B 0.248 | A d3.9/32.4knps/inner0.162 B d3.9/32.3knps/inner0.159 | avg 120 plies | checkmate:369, threefold repetition:39, 200-ply limit:31, insufficient material:13 | void 0 | 1242s seed 462008493 -> results\raw\rootord_vs_v9.jsonl

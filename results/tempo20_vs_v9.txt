@@ -1,0 +1,1 @@
+cand_tempo20 vs v9 @0.25s: 1000 games  +412 =184 -404  score 50.4%  Elo +3 [-17,+22]  LLR -1.44 - | fails A{'timeout': 1} B | maxT A 0.270 B 0.301 | A d3.9/33.2knps/inner0.149 B d3.8/32.0knps/inner0.151 | avg 112 plies | checkmate:815, threefold repetition:82, 200-ply limit:68, insufficient material:31 | void 0 | 2554s seed 463803490 -> results\raw\tempo20_vs_v9.jsonl
