@@ -1,0 +1,1 @@
+cand_mainsee vs v10 @0.25s: 255 games  +90 =40 -125  score 43.1%  Elo -50 [-88,-12]  LLR -3.27 H0 (not better) | fails A B{'timeout': 1} | maxT A 0.263 B 0.280 | A d3.0/14.6knps/inner0.163 B d3.0/14.6knps/inner0.163 | avg 112 plies | checkmate:214, threefold repetition:16, 200-ply limit:13, insufficient material:8 | void 0 | 704s seed 717207073 -> results\raw\mainsee_vs_v10.jsonl
