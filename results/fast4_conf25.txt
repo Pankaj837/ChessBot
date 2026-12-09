@@ -1,0 +1,1 @@
+cand_fast4 vs v10 @0.25s: 600 games  +318 =89 -193  score 60.4%  Elo +73 [+48,+99]  LLR +8.07 H1 (better) | fails A B{'timeout': 1} | maxT A 0.253 B 0.287 | A d2.7/10.3knps/inner0.157 B d2.6/8.2knps/inner0.195 | avg 111 plies | checkmate:510, threefold repetition:40, 200-ply limit:27, insufficient material:14 | void 0 | 1708s seed 90911 -> results\raw\fast4_conf25.jsonl
