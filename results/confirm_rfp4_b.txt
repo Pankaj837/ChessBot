@@ -1,0 +1,2 @@
+cand_rfp4 vs v10 @0.25s: 600 games  +259 =86 -255  score 50.3%  Elo +2 [-22,+27]  LLR -0.98 - | fails A B | maxT A 0.234 B 0.252 | A d2.8/10.8knps/inner0.152 B d2.8/10.7knps/inner0.153 | avg 109 plies | checkmate:514, threefold repetition:35, 200-ply limit:29, insufficient material:16 | void 0 | 1636s seed 60606 -> results\raw\confirm_rfp4_025b.jsonl
+COMBINED ALL @0.25s 1759 games  +784 =260 -715  score 52.0%  Elo +14 [-1,+28]  LLR +1.44 -
