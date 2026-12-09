@@ -1,2 +1,4 @@
 cand_rfp60 vs v10 @0.25s: 1000 games  +449 =144 -407  score 52.1%  Elo +15 [-4,+33]  LLR +1.02 - | fails A{'timeout': 1} B | maxT A 0.255 B 0.291 | A d2.8/10.6knps/inner0
 cand_fut100 vs v10 @0.25s: 1000 games  +447 =146 -407  score 52.0%  Elo +14 [-4,+32]  LLR +0.95 - | fails A{'timeout': 2} B{'timeout': 1} | maxT A 0.270 B 0.301 | A d2.8/
+cand_delta200 vs v10 @0.25s: 966 games  +406 =141 -419  score 49.3%  Elo -5 [-24,+15]  LLR -3.04 H0 (not better) | fails A B | maxT A 0.249 B 0.247 | A d2.8/10.6knps/inne
+cand_rook15 vs v10 @0.25s: 1000 games  +434 =148 -418  score 50.8%  Elo +6 [-14,+25]  LLR -0.90 - | fails A B{'timeout': 1} | maxT A 0.243 B 0.255 | A d2.8/10.5knps/inner

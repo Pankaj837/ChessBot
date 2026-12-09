@@ -1,0 +1,1 @@
+cand_delta200 vs v10 @0.25s: 966 games  +406 =141 -419  score 49.3%  Elo -5 [-24,+15]  LLR -3.04 H0 (not better) | fails A B | maxT A 0.249 B 0.247 | A d2.8/10.6knps/inner0.171 B d2.8/10.6knps/inner0.159 | avg 113 plies | checkmate:825, threefold repetition:74, 200-ply limit:42, insufficient material:15 | void 0 | 2732s seed 344444107 -> results\raw\delta200_vs_v10.jsonl

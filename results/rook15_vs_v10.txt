@@ -1,0 +1,1 @@
+cand_rook15 vs v10 @0.25s: 1000 games  +434 =148 -418  score 50.8%  Elo +6 [-14,+25]  LLR -0.90 - | fails A B{'timeout': 1} | maxT A 0.243 B 0.255 | A d2.8/10.5knps/inner0.165 B d2.8/10.5knps/inner0.150 | avg 112 plies | checkmate:851, threefold repetition:64, 200-ply limit:49, insufficient material:23 | void 0 | 2797s seed 726050871 -> results\raw\rook15_vs_v10.jsonl
