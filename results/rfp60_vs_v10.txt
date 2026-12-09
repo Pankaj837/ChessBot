@@ -1,0 +1,1 @@
+cand_rfp60 vs v10 @0.25s: 1000 games  +449 =144 -407  score 52.1%  Elo +15 [-4,+33]  LLR +1.02 - | fails A{'timeout': 1} B | maxT A 0.255 B 0.291 | A d2.8/10.6knps/inner0.155 B d2.8/10.6knps/inner0.155 | avg 112 plies | checkmate:855, threefold repetition:63, 200-ply limit:50, insufficient material:19 | void 0 | 2793s seed 242963444 -> results\raw\rfp60_vs_v10.jsonl

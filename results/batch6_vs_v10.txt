@@ -1,0 +1,2 @@
+cand_rfp60 vs v10 @0.25s: 1000 games  +449 =144 -407  score 52.1%  Elo +15 [-4,+33]  LLR +1.02 - | fails A{'timeout': 1} B | maxT A 0.255 B 0.291 | A d2.8/10.6knps/inner0
+cand_fut100 vs v10 @0.25s: 1000 games  +447 =146 -407  score 52.0%  Elo +14 [-4,+32]  LLR +0.95 - | fails A{'timeout': 2} B{'timeout': 1} | maxT A 0.270 B 0.301 | A d2.8/
