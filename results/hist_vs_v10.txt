@@ -1,0 +1,1 @@
+cand_hist vs v10 @0.25s: 1000 games  +426 =144 -430  score 49.8%  Elo -1 [-20,+18]  LLR -2.41 - | fails A{'timeout': 1} B | maxT A 0.256 B 0.273 | A d2.8/10.4knps/inner0.158 B d2.8/10.5knps/inner0.162 | avg 110 plies | checkmate:855, threefold repetition:57, 200-ply limit:46, insufficient material:29 | void 0 | 2758s seed 940481898 -> results\raw\hist_vs_v10.jsonl
