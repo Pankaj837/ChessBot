@@ -117,7 +117,8 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | v7 | same evaluation, computed 18% faster (direct attack-table lookups) | identical play, +7% nodes/s |
 | v8 | tighter futility margins (reverse futility 70/ply; futility 110/220) | +40, confirmed +29 @0.25 s; neutral @0.5 s |
 | v9 | aspiration windows at the root (±45 cp, full re-search on failure) | **+33 [+15, +50]** (1,131 games), +32 @0.5 s |
-| **v10** | king support of passed pawns in the endgame | **+19 [+4, +33]** (1,600 games), +10 @0.5 s |
+| v10 | king support of passed pawns in the endgame | **+19 [+4, +33]** (1,600 games), +10 @0.5 s |
+| **v11** | same search tree, ~1.4x faster: packed eval, lazy legality, check test without playing the move, quiescence loop | **+73 [+48, +99]** (600, fresh) @0.25 s, **+43 [+13, +73]** @0.5 s; v11 itself +69 [+37, +103] (348) |
 | **v10 absolute** | | **51% vs kit stockfish1500, 10.6% vs stockfish2100 (80 games each; v8: 62.5% / 8.3% in 60 games) ≈1600–1700 on that scale; 100% vs house level 2** |
 | **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
 
