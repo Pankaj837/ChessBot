@@ -1,0 +1,2 @@
+DIFF CrazyhouseBoard 7k/r1P5/p3b1PB/3p3B/1p5R/1nN2P1p/2p1PK2/R1Q3Q1[RNPPPPbnppp] w - - 0 45 [('P@g7', 2, 5265805, True), ('P@g7', 2, 6584441, True)]
+positions 400 depth 3: mismatches 1; nodes [6507305, 7825941]; time A 1217.9s B 1182.5s (1.030x)

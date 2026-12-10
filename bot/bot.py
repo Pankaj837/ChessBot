@@ -1,6 +1,6 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
-Author: Pankaj Gurjar (24B0328). Version: v10.
+Author: Pankaj Gurjar (24B0328). Version: v11.
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch, keeps a legal fallback move ready, and sets a
@@ -22,6 +22,11 @@ How a move is chosen (big picture):
 
 Rules are NEVER hard-coded: moves, check and game end all come from the board
 object we are given (it may be a rule-variant subclass in the finals).
+Speed: python is slow, so on a plain chess.Board the search uses python-chess's
+lower-level pieces directly (pseudo-legal moves checked with its own _is_safe test
+only when a move is actually tried, its attack tables for "is this a check?").
+These shortcuts search exactly the same tree, only faster, and they are switched
+off for any other board class, where board.legal_moves etc. are used as they are.
 """
 
 import gc
@@ -59,6 +64,7 @@ MATE_BOUND = MATE - 1000    # scores beyond this are mate scores
 INF = 10 ** 6
 PIECE_VALUE = (0, 100, 300, 315, 500, 900, 0)   # none, P, N, B, R, Q, K (our own round numbers)
 
+BB_SQUARES = chess.BB_SQUARES
 PROMOTION_SQUARES = chess.BB_RANK_1 | chess.BB_RANK_8
 PROMOTION_RANKS = chess.BB_RANK_2 | chess.BB_RANK_7   # pawns one step from promoting (either colour)
 
@@ -213,7 +219,8 @@ PAWN_CACHE_MAX = 60_000
 
 
 def pawn_structure(white_pawns, black_pawns):
-    """Doubled, isolated and passed pawns for both sides (White minus Black). Cached."""
+    """Pawn square bonuses plus doubled, isolated and passed pawns, White minus Black, packed
+    as one int; also the passed pawns of each side. Cached by the two pawn bitboards."""
     key = (white_pawns, black_pawns)
     cached = PAWN_CACHE.get(key)
     if cached is not None:
@@ -240,78 +247,136 @@ def pawn_structure(white_pawns, black_pawns):
                 rank = chess.square_rank(sq) if colour == chess.WHITE else 7 - chess.square_rank(sq)
                 mg += sign * PASSED_PAWN_MG[rank]
                 eg += sign * PASSED_PAWN_EG[rank]
+    # the pawns' material + square bonuses, packed (see PACK below)
+    squares = 0
+    for colour, bits in ((chess.WHITE, white_pawns), (chess.BLACK, black_pawns)):
+        pst = PST_PACKED[colour][chess.PAWN]
+        while bits:
+            low = bits & -bits
+            squares += pst[low.bit_length() - 1]
+            bits ^= low
     if len(PAWN_CACHE) > PAWN_CACHE_MAX:
         PAWN_CACHE.clear()
-    PAWN_CACHE[key] = (mg, eg, passers[chess.WHITE], passers[chess.BLACK])
+    PAWN_CACHE[key] = (mg * PACK + eg + squares, passers[chess.WHITE], passers[chess.BLACK])
     return PAWN_CACHE[key]
 
 
 # Attack lookups straight from python-chess's precomputed tables (same result as
 # board.attacks_mask(square) once the piece type is known, without the method call).
 KNIGHT_ATTACKS = chess.BB_KNIGHT_ATTACKS
+PAWN_ATTACKS = chess.BB_PAWN_ATTACKS
 DIAG_ATTACKS, DIAG_MASKS = chess.BB_DIAG_ATTACKS, chess.BB_DIAG_MASKS
 RANK_ATTACKS, RANK_MASKS = chess.BB_RANK_ATTACKS, chess.BB_RANK_MASKS
 FILE_ATTACKS, FILE_MASKS_SLIDE = chess.BB_FILE_ATTACKS, chess.BB_FILE_MASKS
 
 
-def evaluate(board):
-    pawns = board.pawns
-    kings = board.kings
-    occupied = board.occupied
-    white_pawns = pawns & board.occupied_co[chess.WHITE]
-    black_pawns = pawns & board.occupied_co[chess.BLACK]
-    by_kind = (0, pawns, board.knights, board.bishops, board.rooks, board.queens, kings)
-    mg = eg = phase = 0
-    non_pawn = [0, 0]                         # non-pawn material per colour (for mop-up)
+# --- packed evaluation: each (mg, eg) pair is one int, mg * PACK + eg, so one addition does both.
+PACK = 1 << 20
+
+
+def _packed_tables():
+    """PST_PACKED[colour][kind][square]: signed (White +, Black -) packed material + square bonus."""
+    out = [[None] * 7 for _ in range(2)]
     for colour, sign in ((chess.WHITE, 1), (chess.BLACK, -1)):
-        own = board.occupied_co[colour]
+        for kind in range(1, 7):
+            out[colour][kind] = [sign * (TABLE_MG[colour][kind][sq] * PACK + TABLE_EG[colour][kind][sq])
+                                 for sq in range(64)]
+    return out
+
+
+PST_PACKED = _packed_tables()
+SQUARE_DISTANCE = [[chess.square_distance(a, b) for b in range(64)] for a in range(64)]
+MOB_PACKED = [m and m[0] * PACK + m[1] for m in MOBILITY]
+BISHOP_PAIR_PACKED = BISHOP_PAIR[0] * PACK + BISHOP_PAIR[1]
+ROOK_OPEN_PACKED = ROOK_OPEN_FILE[0] * PACK + ROOK_OPEN_FILE[1]
+ROOK_HALF_PACKED = ROOK_HALF_OPEN_FILE[0] * PACK + ROOK_HALF_OPEN_FILE[1]
+
+
+def evaluate(board):
+    occupied = board.occupied
+    pawns, knights, bishops, rooks, queens, kings = (board.pawns, board.knights, board.bishops,
+                                                     board.rooks, board.queens, board.kings)
+    white, black = board.occupied_co[chess.WHITE], board.occupied_co[chess.BLACK]
+    white_pawns, black_pawns = pawns & white, pawns & black
+    phase = (knights | bishops).bit_count() + 2 * rooks.bit_count() + 4 * queens.bit_count()
+    total = 0                                  # packed (mg, eg), White minus Black
+    non_pawn = [0, 0]                          # non-pawn material per colour (for mop-up)
+    for colour, sign, own, own_pawns in ((chess.WHITE, 1, white, white_pawns),
+                                         (chess.BLACK, -1, black, black_pawns)):
         not_own = ~own
-        own_pawns = white_pawns if colour == chess.WHITE else black_pawns
-        table_mg, table_eg = TABLE_MG[colour], TABLE_EG[colour]
-        for kind in (1, 2, 3, 4, 5, 6):
-            bits = by_kind[kind] & own
-            if not bits:
-                continue
+        table = PST_PACKED[colour]
+        # king: square table only (pawns come from the pawn cache below)
+        bits = kings & own
+        pst = table[6]
+        while bits:
+            low = bits & -bits
+            total += pst[low.bit_length() - 1]
+            bits ^= low
+        # knights
+        bits = knights & own
+        if bits:
             count = bits.bit_count()
-            phase += PHASE_WEIGHT[kind] * count
-            if kind != chess.PAWN and kind != chess.KING:
-                non_pawn[colour] += MATERIAL_EG[kind] * count
-            if kind == chess.BISHOP and count >= 2:
-                mg += sign * BISHOP_PAIR[0]
-                eg += sign * BISHOP_PAIR[1]
-            square_mg, square_eg = table_mg[kind], table_eg[kind]
-            mobility = MOBILITY[kind]
+            non_pawn[colour] += MATERIAL_EG[2] * count
+            pst, reach = table[2], -MOBILITY[2][2] * count
             while bits:
                 low = bits & -bits
                 square = low.bit_length() - 1
                 bits ^= low
-                mg += sign * square_mg[square]
-                eg += sign * square_eg[square]
-                if mobility is not None:
-                    # squares this piece attacks (knight jumps / sliding lines stopped by any piece)
-                    if kind == chess.KNIGHT:
-                        attacks = KNIGHT_ATTACKS[square]
-                    else:
-                        attacks = 0
-                        if kind != chess.ROOK:
-                            attacks = DIAG_ATTACKS[square][DIAG_MASKS[square] & occupied]
-                        if kind != chess.BISHOP:
-                            attacks |= (RANK_ATTACKS[square][RANK_MASKS[square] & occupied]
-                                        | FILE_ATTACKS[square][FILE_MASKS_SLIDE[square] & occupied])
-                    reach = (attacks & not_own).bit_count() - mobility[2]
-                    mg += sign * mobility[0] * reach
-                    eg += sign * mobility[1] * reach
-                if kind == chess.ROOK:
-                    file_mask = FILE_MASKS[square & 7]
-                    if not pawns & file_mask:
-                        mg += sign * ROOK_OPEN_FILE[0]
-                        eg += sign * ROOK_OPEN_FILE[1]
-                    elif not own_pawns & file_mask:
-                        mg += sign * ROOK_HALF_OPEN_FILE[0]
-                        eg += sign * ROOK_HALF_OPEN_FILE[1]
-    pawn_mg, pawn_eg, white_passers, black_passers = pawn_structure(white_pawns, black_pawns)
-    mg += pawn_mg
-    eg += pawn_eg
+                total += pst[square]
+                reach += (KNIGHT_ATTACKS[square] & not_own).bit_count()
+            total += sign * MOB_PACKED[2] * reach
+        # bishops
+        bits = bishops & own
+        if bits:
+            count = bits.bit_count()
+            non_pawn[colour] += MATERIAL_EG[3] * count
+            if count >= 2:
+                total += sign * BISHOP_PAIR_PACKED
+            pst, reach = table[3], -MOBILITY[3][2] * count
+            while bits:
+                low = bits & -bits
+                square = low.bit_length() - 1
+                bits ^= low
+                total += pst[square]
+                reach += (DIAG_ATTACKS[square][DIAG_MASKS[square] & occupied] & not_own).bit_count()
+            total += sign * MOB_PACKED[3] * reach
+        # rooks
+        bits = rooks & own
+        if bits:
+            count = bits.bit_count()
+            non_pawn[colour] += MATERIAL_EG[4] * count
+            pst, reach = table[4], -MOBILITY[4][2] * count
+            while bits:
+                low = bits & -bits
+                square = low.bit_length() - 1
+                bits ^= low
+                total += pst[square]
+                reach += ((RANK_ATTACKS[square][RANK_MASKS[square] & occupied]
+                           | FILE_ATTACKS[square][FILE_MASKS_SLIDE[square] & occupied]) & not_own).bit_count()
+                file_mask = FILE_MASKS[square & 7]
+                if not pawns & file_mask:
+                    total += sign * ROOK_OPEN_PACKED
+                elif not own_pawns & file_mask:
+                    total += sign * ROOK_HALF_PACKED
+            total += sign * MOB_PACKED[4] * reach
+        # queens
+        bits = queens & own
+        if bits:
+            count = bits.bit_count()
+            non_pawn[colour] += MATERIAL_EG[5] * count
+            pst, reach = table[5], -MOBILITY[5][2] * count
+            while bits:
+                low = bits & -bits
+                square = low.bit_length() - 1
+                bits ^= low
+                total += pst[square]
+                reach += ((DIAG_ATTACKS[square][DIAG_MASKS[square] & occupied]
+                           | RANK_ATTACKS[square][RANK_MASKS[square] & occupied]
+                           | FILE_ATTACKS[square][FILE_MASKS_SLIDE[square] & occupied]) & not_own).bit_count()
+            total += sign * MOB_PACKED[5] * reach
+    pawn_total, white_passers, black_passers = pawn_structure(white_pawns, black_pawns)
+    total += pawn_total
+    eg = 0                                     # extra endgame-only terms
     # Endgame king activity around passed pawns: our king should escort them, theirs should block.
     if (white_passers or black_passers) and kings:
         for colour, sign, passers_bb in ((chess.WHITE, 1, white_passers), (chess.BLACK, -1, black_passers)):
@@ -327,9 +392,9 @@ def evaluate(board):
                 passers_bb ^= low
                 front = sq + step                       # the square the pawn advances to
                 if 0 <= front < 64:
-                    rank = chess.square_rank(sq) if colour == chess.WHITE else 7 - chess.square_rank(sq)
-                    eg += sign * rank * (KING_PASSER_ENEMY * chess.square_distance(enemy_sq, front)
-                                         - KING_PASSER_OWN * chess.square_distance(own_sq, front))
+                    rank = sq >> 3 if colour == chess.WHITE else 7 - (sq >> 3)
+                    eg += sign * rank * (KING_PASSER_ENEMY * SQUARE_DISTANCE[enemy_sq][front]
+                                         - KING_PASSER_OWN * SQUARE_DISTANCE[own_sq][front])
     phase = min(phase, PHASE_TOTAL)
     # mop-up: a big material lead with few pieces left -> drive the losing king to the edge
     if phase <= 8 and kings:
@@ -341,6 +406,10 @@ def evaluate(board):
             if win_king is not None and lose_king is not None and not pawns & board.occupied_co[not winner]:
                 bonus = MOPUP_EDGE * _centre_distance(lose_king) + MOPUP_CLOSE * (7 - chess.square_distance(win_king, lose_king))
                 eg += bonus if winner == chess.WHITE else -bonus
+    # unpack: the low part is eg (signed), the rest is mg
+    eg_part = ((total + PACK // 2) & (PACK - 1)) - PACK // 2
+    mg = (total - eg_part) // PACK
+    eg += eg_part
     blended = mg * phase + eg * (PHASE_TOTAL - phase)
     # divide rounding toward zero, so White and Black are treated exactly alike
     score = blended // PHASE_TOTAL if blended >= 0 else -(-blended // PHASE_TOTAL)
@@ -422,20 +491,69 @@ class Searcher:
     def order_full(self, board, moves, ply):
         """Captures (MVV-LVA) > promotions > the two killer moves > quiet moves by history."""
         first_killer, second_killer = self.killers[ply]
+        killer_to = {k.to_square for k in (first_killer, second_killer) if k is not None}
         history = self.history
         side = 4096 if board.turn else 0
+        if self.strict_rules:
+            is_capture = board.is_capture
+        else:
+            # standard board: a capture lands on an enemy piece, or is en passant
+            them, ep = board.occupied_co[not board.turn], board.ep_square
+            def is_capture(move):
+                to = move.to_square
+                return bool(BB_SQUARES[to] & them) or (to == ep and board.is_en_passant(move))
+        piece_type_at = board.piece_type_at
         def key(move):
-            if board.is_capture(move):
-                return self.capture_order(board, move) - 3_000_000
+            if is_capture(move):
+                victim = piece_type_at(move.to_square) or chess.PAWN   # en passant: pawn
+                attacker = piece_type_at(move.from_square) or 0
+                return -(10 * PIECE_VALUE[victim] - attacker) - 3_000_000
             if move.promotion:
                 return -2_000_000 - PIECE_VALUE[move.promotion]
-            if move == first_killer:
-                return -1_900_000
-            if move == second_killer:
-                return -1_800_000
+            if move.to_square in killer_to:
+                if move == first_killer:
+                    return -1_900_000
+                if move == second_killer:
+                    return -1_800_000
             return -history[side + move.from_square * 64 + move.to_square]
         moves.sort(key=key)
         return moves
+
+    def quiet_gives_check(self, board, move):
+        """Standard board only: does this quiet move (no capture, no promotion) give check?
+        The same answer as push + is_check + pop, worked out from python-chess's own attack
+        tables without playing the move (castling, which is rare, is simply played)."""
+        us = board.turn
+        enemy_king = board.kings & board.occupied_co[not us]
+        if not enemy_king:
+            return False
+        from_square, to = move.from_square, move.to_square
+        kind = board.piece_type_at(from_square)
+        if kind == chess.KING and board.is_castling(move):
+            board.push(move)
+            check = board.is_check()
+            board.pop()
+            return check
+        target = enemy_king.bit_length() - 1
+        from_bb = BB_SQUARES[from_square]
+        occupied = (board.occupied & ~from_bb) | BB_SQUARES[to]
+        # discovered check: another of our pieces now sees the king through the vacated square
+        if board.attackers_mask(us, target, occupied) & ~from_bb:
+            return True
+        # direct check by the moved piece from its new square
+        if kind == chess.KNIGHT:
+            return bool(KNIGHT_ATTACKS[to] & enemy_king)
+        if kind == chess.PAWN:
+            return bool(PAWN_ATTACKS[us][to] & enemy_king)
+        if kind == chess.KING:
+            return False
+        attacks = 0
+        if kind != chess.ROOK:
+            attacks = DIAG_ATTACKS[to][DIAG_MASKS[to] & occupied]
+        if kind != chess.BISHOP:
+            attacks |= (RANK_ATTACKS[to][RANK_MASKS[to] & occupied]
+                        | FILE_ATTACKS[to][FILE_MASKS_SLIDE[to] & occupied])
+        return bool(attacks & enemy_king)
 
     def reward_quiet(self, board, move, depth, ply):
         """A quiet move caused a beta cutoff: remember it as a killer and raise its history."""
@@ -492,8 +610,19 @@ class Searcher:
                 if bound == EXACT or (bound == LOWER and score >= beta) or (bound == UPPER and score <= alpha):
                     return score
 
+        king = -1                       # our king's square (standard boards only)
+        if self.strict_rules:
+            in_check = board.is_check()
+        else:
+            # the same test as board.is_check(), with fewer calls: is our king attacked?
+            king_mask = board.kings & board.occupied_co[board.turn]
+            if king_mask:
+                king = king_mask.bit_length() - 1
+                in_check = bool(board.attackers_mask(not board.turn, king))
+            else:
+                in_check = False
+
         # Frontier pruning, only in null-window (non-PV) nodes, not in check, standard rules.
-        in_check = board.is_check()
         futile = False
         if (beta - alpha == 1 and not in_check and depth <= RFP_MAX_DEPTH and not self.strict_rules
                 and abs(beta) < MATE_BOUND):
@@ -504,43 +633,59 @@ class Searcher:
             # futility: quiet moves cannot lift a hopeless static eval up to alpha
             futile = depth < len(FUTILITY_MARGIN) and static + FUTILITY_MARGIN[depth] <= alpha
 
+        # Lazy legality (standard chess, not in check): generate the pseudo-legal moves and ask
+        # python-chess's own legality test (_is_safe, exactly what board.legal_moves uses) only for
+        # the moves we actually try. Most nodes cut off after a move or two, so most moves are
+        # never tested. Under non-standard rules, or in check, we take board.legal_moves as is.
+        lazy = king >= 0 and not in_check
+        if lazy:
+            blockers = board._slider_blockers(king)
+
         # Staged move generation: the hash move is tried BEFORE generating the full move list,
         # because it often causes a cutoff on its own (then the expensive generation is skipped).
         # Under non-standard rules we skip this shortcut and only trust the generated list.
         queue = []
-        if hash_move is not None and not self.strict_rules and board.is_legal(hash_move):
+        if hash_move is not None and not self.strict_rules and (
+                (board.is_pseudo_legal(hash_move) and board._is_safe(king, blockers, hash_move)) if lazy
+                else board.is_legal(hash_move)):
             queue.append(hash_move)
         else:
             hash_move = None
+        checked = len(queue)            # queue entries already known to be legal
         generated = False
 
         alpha_start = alpha
         best, best_move = -INF, None
         self.keys.append(key)
-        index = 0
+        index = 0                       # legal moves handled so far
+        position = 0                    # place in the queue
         while True:
-            if index == len(queue):
+            if position == len(queue):
                 if generated:
                     break
                 generated = True
-                moves = list(board.legal_moves)
-                if not moves:
-                    self.keys.pop()
-                    return outcome_score(board, ply)
+                if lazy:
+                    moves = list(board.generate_pseudo_legal_moves())
+                else:
+                    moves = list(board.legal_moves)
+                    if not moves:
+                        self.keys.pop()
+                        return outcome_score(board, ply)
                 if hash_move is not None:
-                    moves = [m for m in moves if m != hash_move]
+                    hash_to = hash_move.to_square
+                    moves = [m for m in moves if m.to_square != hash_to or m != hash_move]
                 queue.extend(self.order_full(board, moves, ply))
-                if index == len(queue):
+                if position == len(queue):
                     break
-            move = queue[index]
-            if futile and index > 0 and move.promotion is None and not board.is_capture(move):
-                board.push(move)
-                if not board.is_check():
-                    board.pop()
-                    index += 1
-                    continue        # pruned: a quiet, non-checking move in a hopeless position
-            else:
-                board.push(move)
+            move = queue[position]
+            position += 1
+            if lazy and position > checked and not board._is_safe(king, blockers, move):
+                continue                # illegal (would leave our king in check)
+            if (futile and index > 0 and move.promotion is None and not board.is_capture(move)
+                    and not self.quiet_gives_check(board, move)):
+                index += 1
+                continue            # pruned: a quiet, non-checking move in a hopeless position
+            board.push(move)
             if index == 0:
                 score = -self.negamax(board, depth - 1, -beta, -alpha, ply + 1)
             else:
@@ -560,6 +705,8 @@ class Searcher:
                             self.reward_quiet(board, move, depth, ply)
                         break
         self.keys.pop()
+        if index == 0:              # no legal move at all (lazy mode): stalemate, as the board says
+            return outcome_score(board, ply)
         if best == -INF:            # every move was pruned: report a fail-low
             best = alpha
 
@@ -578,7 +725,13 @@ class Searcher:
         if self.paranoid or board.is_variant_end():
             if board.outcome() is not None:
                 return outcome_score(board, ply)
-        if board.is_check():
+        king = None                     # set below when legality is checked lazily
+        if self.strict_rules:
+            in_check = board.is_check()
+        else:
+            king_mask = board.kings & board.occupied_co[board.turn]
+            in_check = bool(king_mask) and bool(board.attackers_mask(not board.turn, king_mask.bit_length() - 1))
+        if in_check:
             moves = list(board.legal_moves)
             if not moves:
                 return outcome_score(board, ply)
@@ -589,13 +742,23 @@ class Searcher:
                 return best
             if best > alpha:
                 alpha = best
-            moves = list(board.generate_legal_captures())
+            king_mask = board.kings & board.occupied_co[board.turn]
+            if not self.strict_rules and king_mask:
+                # lazy legality, as in negamax: test a capture only if we are about to play it
+                king, blockers = king_mask.bit_length() - 1, None
+                moves = list(board.generate_pseudo_legal_captures())
+                generate = board.generate_pseudo_legal_moves
+            else:
+                moves = list(board.generate_legal_captures())
+                generate = board.generate_legal_moves
             pawns = board.pieces_mask(chess.PAWN, board.turn)
             if pawns & PROMOTION_RANKS:   # non-capturing promotions are tactical too
-                moves += [m for m in board.generate_legal_moves(pawns, PROMOTION_SQUARES)
+                moves += [m for m in generate(pawns, PROMOTION_SQUARES)
                           if m.promotion and not board.is_capture(m)]
             if not moves:
                 return best
+            if king is not None:
+                return self.quiesce_captures(board, moves, best, alpha, beta, ply, king)
         stand = best
         for move in self.order_moves(board, moves):
             if stand > -INF and move.promotion is None and not self.strict_rules:
@@ -606,6 +769,52 @@ class Searcher:
                 if (PIECE_VALUE[attacker] > PIECE_VALUE[victim]
                         and board.is_attacked_by(not board.turn, move.to_square)):
                     continue        # losing capture: a bigger piece takes a smaller, defended one
+            if king is not None:
+                if blockers is None:
+                    blockers = board._slider_blockers(king)
+                if not board._is_safe(king, blockers, move):
+                    continue        # illegal (would leave our king in check)
+            board.push(move)
+            score = -self.quiesce(board, -beta, -alpha, ply + 1)
+            board.pop()
+            if score > best:
+                best = score
+                if score > alpha:
+                    alpha = score
+                    if alpha >= beta:
+                        break
+        return best
+
+    def quiesce_captures(self, board, moves, stand, alpha, beta, ply, king):
+        """The capture loop of quiesce() for a standard board, not in check: the same moves in
+        the same order with the same pruning, but each move's victim and attacker are looked up
+        once (for ordering and pruning) and legality is tested only before playing a move."""
+        them, ep_square = board.occupied_co[not board.turn], board.ep_square
+        piece_type_at = board.piece_type_at
+        scored = []
+        for number, move in enumerate(moves):
+            to = move.to_square
+            if BB_SQUARES[to] & them or (to == ep_square and board.is_en_passant(move)):
+                victim = piece_type_at(to) or chess.PAWN          # en passant: pawn
+                attacker = piece_type_at(move.from_square) or 0
+                order = -(10 * PIECE_VALUE[victim] - attacker)
+            else:
+                victim = attacker = 0
+                order = 0 if move.promotion is None else -PIECE_VALUE[move.promotion]
+            scored.append((order, number, move, victim, attacker))
+        scored.sort()
+        best, blockers = stand, None
+        for _, _, move, victim, attacker in scored:
+            if move.promotion is None:
+                if stand + MATERIAL_EG[victim] + DELTA_MARGIN <= alpha:
+                    continue        # delta pruning: even winning this piece cannot reach alpha
+                if (PIECE_VALUE[attacker] > PIECE_VALUE[victim]
+                        and board.is_attacked_by(not board.turn, move.to_square)):
+                    continue        # losing capture: a bigger piece takes a smaller, defended one
+            if blockers is None:
+                blockers = board._slider_blockers(king)
+            if not board._is_safe(king, blockers, move):
+                continue            # illegal (would leave our king in check)
             board.push(move)
             score = -self.quiesce(board, -beta, -alpha, ply + 1)
             board.pop()

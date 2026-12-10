@@ -1,6 +1,6 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
-Author: Pankaj Gurjar (24B0328). Version: v10.
+Author: Pankaj Gurjar (24B0328). Version: v11.
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch, keeps a legal fallback move ready, and sets a
@@ -22,6 +22,11 @@ How a move is chosen (big picture):
 
 Rules are NEVER hard-coded: moves, check and game end all come from the board
 object we are given (it may be a rule-variant subclass in the finals).
+Speed: python is slow, so on a plain chess.Board the search uses python-chess's
+lower-level pieces directly (pseudo-legal moves checked with its own _is_safe test
+only when a move is actually tried, its attack tables for "is this a check?").
+These shortcuts search exactly the same tree, only faster, and they are switched
+off for any other board class, where board.legal_moves etc. are used as they are.
 """
 
 import gc

@@ -9,6 +9,7 @@
 - move ordering: hash move first (tried before full move generation), then captures by MVV-LVA, killer moves and the history heuristic;
 - reverse-futility and futility pruning near the leaves;
 - repetition, 50-move and 200-ply awareness, with mate scores preferring faster wins.
+- speed work that keeps the search tree identical: a packed evaluation, legality tested only for moves actually tried (python-chess's own test), and check detection from python-chess's attack tables. These are used on a normal chess.Board only; any other board class uses board.legal_moves as it is.
 
 **Evaluation.** A tapered (middlegame/endgame) score:
 - material plus piece-square bonuses generated from our own formulas (centralisation, pawn advancement, king shelter in the middlegame, king activity in the endgame);

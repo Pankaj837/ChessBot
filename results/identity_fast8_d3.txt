@@ -1,0 +1,1 @@
+positions 400 depth 3: mismatches 0; nodes [1920829, 1920829]; time A 276.2s B 229.8s (1.202x)
