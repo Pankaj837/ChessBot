@@ -1,0 +1,1 @@
+bot vs stockfish1500 @0.25s: 80 games  +26 =10 -44  score 38.8%  Elo -80 [-157,-9]  LLR -1.42 - | fails A B | maxT A 0.157 B 0.164 | A d2.9/9.9knps/inner0.155 B - | avg 91 plies | checkmate:70, 200-ply limit:10 | void 0 | 251s seed 1111 -> results\raw\v11_sf1500.jsonl
