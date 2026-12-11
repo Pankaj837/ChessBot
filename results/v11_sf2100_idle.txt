@@ -1,0 +1,1 @@
+bot vs stockfish2100 @0.25s: 80 games  +5 =8 -67  score 11.2%  Elo -359 [-514,-269]  LLR -11.13 H0 (not better) | fails A B | maxT A 0.156 B 0.178 | A d3.0/13.4knps/inner0.155 B - | avg 85 plies | checkmate:72, 200-ply limit:7, stalemate:1 | void 0 | 227s seed 1112 -> results\raw\v11_sf2100_idle.jsonl

@@ -1,0 +1,1 @@
+bot vs stockfish1500 @0.25s: 80 games  +46 =5 -29  score 60.6%  Elo +75 [+4,+153]  LLR +1.00 - | fails A B{'failed': 4} | maxT A 0.174 B 0.220 | A d2.8/11.3knps/inner0.159 B - | avg 85 plies | checkmate:71, failed to load (White):3, 200-ply limit:2, insufficient material:2 | void 0 | 241s seed 1111 -> results\raw\v11_sf1500_idle.jsonl

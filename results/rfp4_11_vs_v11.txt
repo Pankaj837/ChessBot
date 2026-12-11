@@ -1,0 +1,1 @@
+cand_rfp4_11 vs v11 @0.25s: 272 games  +104 =40 -128  score 45.6%  Elo -31 [-66,+4]  LLR -2.55 - | fails A{'timeout': 2} B{'timeout': 1} | maxT A 0.255 B 0.282 | A d2.9/12.1knps/inner0.208 B d2.9/12.1knps/inner0.266 | avg 115 plies | checkmate:229, 200-ply limit:17, threefold repetition:14, insufficient material:8 | void 0 | 799s seed 7003 -> results\raw\rfp4_11_vs_v11.jsonl

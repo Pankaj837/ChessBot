@@ -1,0 +1,1 @@
+cand_soft55 vs v11 @0.25s: 1600 games  +709 =207 -684  score 50.8%  Elo +5 [-10,+21]  LLR -1.49 - | fails A{'timeout': 5} B{'timeout': 7} | maxT A 0.452 B 0.364 | A d2.9/12.2knps/inner0.325 B d2.9/12.2knps/inner0.447 | avg 108 plies | checkmate:1381, threefold repetition:102, 200-ply limit:57, insufficient material:32 | void 0 | 4565s seed 7004 -> results\raw\soft55_vs_v11.jsonl
