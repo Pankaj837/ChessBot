@@ -1,0 +1,1 @@
+stress bot @0.5s load=0: 823 moves, 0 FAILS, max 0.399s p99 0.396s (kill at 0.55s, headroom 0.151s), peak RSS 33 MB, import max 0.56s, 252s

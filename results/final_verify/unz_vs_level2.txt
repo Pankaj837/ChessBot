@@ -1,0 +1,1 @@
+bot vs level2 @0.25s: 10 games  +10 =0 -0  score 100.0%  Elo +2400 [+407,+2400]  LLR +6.98 - | fails A B | maxT A 0.146 B 0.045 | A d3.6/30.7knps/inner0.145 B - | avg 55 plies | checkmate:10 | void 0 | 10s seed 1216 -> results\raw\final_unz_vs_level2.jsonl

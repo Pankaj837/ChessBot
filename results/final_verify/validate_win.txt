@@ -1,0 +1,42 @@
+=== round 1
+
+[6/7] Rule-agnostic check (warning only)
+   OK    played legal moves under 8 different rule sets
+
+[7/7] Memory
+   WARN  memory can't be measured on Windows. Keep big tables well under 256 MB
+
+================================================================
+ PASSED: this submission will run in the arena.
+ (1 warning(s) above, worth a look.)
+ (21s)
+================================================================
+exit 0
+=== round 2
+
+[6/7] Rule-agnostic check (warning only)
+   OK    played legal moves under 8 different rule sets
+
+[7/7] Memory
+   WARN  memory can't be measured on Windows. Keep big tables well under 256 MB
+
+================================================================
+ PASSED: this submission will run in the arena.
+ (1 warning(s) above, worth a look.)
+ (40s)
+================================================================
+exit 0
+=== round 3
+
+[6/7] Rule-agnostic check (warning only)
+   OK    played legal moves under 8 different rule sets
+
+[7/7] Memory
+   WARN  memory can't be measured on Windows. Keep big tables well under 256 MB
+
+================================================================
+ PASSED: this submission will run in the arena.
+ (1 warning(s) above, worth a look.)
+ (80s)
+================================================================
+exit 0

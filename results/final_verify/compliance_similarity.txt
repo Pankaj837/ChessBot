@@ -1,0 +1,6 @@
+compliance PASS: bot.py 45908 bytes (45% of limit), 0 errors, 2 notes
+  note  line 1: long literal (1931 chars)
+  note  line 941: print() (must be telemetry-gated)
+exit 0
+similarity bot.py: max vs references 12.5% (copy ~100%) | calibration: self 100.0% | calibration: renamed copy 100.0% | tools/ref/sunfish.py 0.3% | starter-kit/house_bots/level2.py 9.2% | starter-kit/examples/greedy_bot.py 2.4% | starter-kit/my_bot/bot.py 12.5%
+exit 0
