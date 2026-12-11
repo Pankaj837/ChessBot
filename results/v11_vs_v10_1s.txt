@@ -1,0 +1,1 @@
+v11 vs v10 @1.0s: 200 games  +98 =40 -62  score 59.0%  Elo +63 [+25,+103]  LLR +2.85 - | fails A B | maxT A 0.903 B 0.908 | A d4.8/14.6knps/inner0.809 B d4.5/11.1knps/inner0.819 | avg 118 plies | checkmate:160, 200-ply limit:16, threefold repetition:14, insufficient material:9 | void 0 | 2996s seed 5151 -> results\raw\v11_vs_v10_1s.jsonl

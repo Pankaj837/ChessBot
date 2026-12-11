@@ -1,0 +1,1 @@
+cand_nmp11 vs v11 @0.5s: 439 games  +165 =88 -186  score 47.6%  Elo -16 [-41,+9]  LLR -3.12 H0 (not better) | fails A B{'timeout': 1} | maxT A 0.533 B 0.517 | A d4.2/14.2knps/inner0.403 B d4.1/14.0knps/inner0.413 | avg 116 plies | checkmate:350, threefold repetition:46, 200-ply limit:27, insufficient material:10 | void 0 | 3230s seed 7001 -> results\raw\nmp11_vs_v11_05.jsonl
