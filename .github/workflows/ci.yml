@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest ruff
+      - name: Lint tests and tools
+        # versions/, results/ and bot/ are excluded in pyproject.toml; tools/ is checked for real errors only.
+        run: ruff check tests tools
+      - name: Test the engine's public API
+        run: pytest -q

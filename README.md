@@ -1,5 +1,6 @@
 # ChessBot
 
+![CI](https://github.com/Pankaj837/ChessBot/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![python-chess](https://img.shields.io/badge/python--chess-1.11-black)
 ![Search](https://img.shields.io/badge/Search-alpha--beta%20%2B%20PVS-6f42c1)
@@ -16,7 +17,7 @@ A chess engine in pure Python, built on [python-chess](https://python-chess.read
 - **Evaluation:** tapered middlegame/endgame score with piece-square bonuses generated from my own formulas, pawn structure, passed-pawn king support, bishop pair, rook files, mobility, and a mop-up term for converting won endings.
 - **Never hard-codes the rules:** legal moves, check and game end always come from the board object, so the engine stays legal under rule variants. Small evaluation profiles exist for common variants.
 - **Time safety:** a hard deadline well inside the limit, a clock check at every node, a legal fallback move chosen before searching, and the whole search wrapped so it always returns a legal move.
-- **Speed without changing play:** on a plain `chess.Board`, v11 uses python-chess's lower-level pieces (lazy legality checks, attack tables for check detection, a packed evaluation). This searches the identical tree about 1.4× faster, verified move-for-move on thousands of positions.
+- **Speed without changing play:** on a plain `chess.Board`, v11 uses python-chess's lower-level pieces (lazy legality checks, attack tables for check detection, a packed evaluation). This searches the identical tree about 1.4× faster, verified at fixed depth (same move and same node count) on 400–600 positions per change.
 
 ## Strength
 
@@ -41,12 +42,13 @@ The match logs behind every accepted and rejected idea, with Elo estimates and c
 | `tools/` | Match runner (`match.py`), statistics (`stats.py`, pentanomial Elo / GSPRT), stress and compliance tests, benchmarks, Texel tuner |
 | `results/` | Summaries of every match and benchmark |
 | `docs/` | Plan, design decisions, progress log, a plain-language explanation of the engine, and notes on the specification |
+| `tests/` | Fast `pytest` checks of `get_move` (legal moves in standard chess, Chess960 and every python-chess variant, mate in one, checkmate / stalemate, time limits) |
 
-Git tags `v0-safe`, `v1` … `v11` and `FINAL` mark each accepted version.
+Git tags `v0-safe`, `v1` … `v11` and `FINAL` mark each accepted version (`release-candidate` marks the release-verified v10 commit that preceded v11).
 
 ## Large files (in the Releases)
 
-Some files are too large for the repository or are build outputs. They are attached to the [**FINAL release**](../../releases/tag/FINAL):
+Some files are too large for the repository or are build outputs. They are attached to the [**FINAL release**](https://github.com/Pankaj837/ChessBot/releases/tag/FINAL):
 
 - `ChessBot_raw_results.tar.gz`: the raw per-game logs of every match (`results/raw/*.jsonl`)
 - `ChessBot_v*.zip`: the packaged bot for each version
@@ -69,6 +71,17 @@ from bot.bot import get_move
 board = chess.Board()
 print(get_move(board, 0.5))   # best move found within 0.5 s
 ```
+
+## Tests
+
+The tests exercise only the engine's public API and need only `requirements.txt` plus `pytest`; the whole suite runs in a few seconds. CI runs them on Python 3.11 together with `ruff check tests tools`.
+
+```powershell
+.venv\Scripts\pip install pytest ruff
+.venv\Scripts\python -m pytest -q
+```
+
+## Research tools
 
 The match runner and test tools use the league's starter kit (its referee and validation code). It is not included here. Clone it into `starter-kit/` first:
 

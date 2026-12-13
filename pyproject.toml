@@ -1,0 +1,18 @@
+# Tool configuration for the tests and CI. The engine itself is bot/bot.py (no build step).
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+# versions/ and results/ are frozen research records; bot/bot.py is the final engine and is not reformatted.
+extend-exclude = ["versions", "results", "bot"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# The research tools are dense one-off scripts; lint them for real errors (pyflakes) only, not for style.
+"tools/*" = ["E", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
