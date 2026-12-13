@@ -12,3 +12,6 @@ submission.zip
 # external practice-only tools and reference sources (never part of bot.py)
 tools/ext/
 tools/ref/
+# private working notes (kept locally, never published)
+docs/HANDOFF_PROMPT.md
+docs/VIVA_PREP.md
