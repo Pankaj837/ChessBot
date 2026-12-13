@@ -1,0 +1,79 @@
+# ChessBot
+
+A chess engine in pure Python, built on [python-chess](https://python-chess.readthedocs.io/), that plays under a strict per-move time limit (0.25–1 s) and keeps working when the rules of chess are changed (Chess960, three-check, king of the hill, antichess, crazyhouse and other variants).
+
+> **Note:** This is a personal project. I built it while preparing for the Quant Club (IIT Bombay) *Chessbot League 2026*, but I am no longer taking part in the league, and this repository is **not** a submission to it. It is published as a record of the engine and of the testing process behind it.
+
+## Highlights
+
+- **Search:** iterative-deepening negamax alpha-beta with principal variation search and aspiration windows, a transposition table, quiescence search (with delta pruning and skipping obviously losing captures), hash-move / MVV-LVA / killer / history move ordering, and reverse-futility and futility pruning.
+- **Evaluation:** tapered middlegame/endgame score with piece-square bonuses generated from my own formulas, pawn structure, passed-pawn king support, bishop pair, rook files, mobility, and a mop-up term for converting won endings.
+- **Never hard-codes the rules:** legal moves, check and game end always come from the board object, so the engine stays legal under rule variants. Small evaluation profiles exist for common variants.
+- **Time safety:** a hard deadline well inside the limit, a clock check at every node, a legal fallback move chosen before searching, and the whole search wrapped so it always returns a legal move.
+- **Speed without changing play:** on a plain `chess.Board`, v11 uses python-chess's lower-level pieces (lazy legality checks, attack tables for check detection, a packed evaluation). This searches the identical tree about 1.4× faster, verified move-for-move on thousands of positions.
+
+## Strength
+
+Every change was kept only if A/B matches (SPRT, random Chess960 start positions played with both colours, real time limits) showed a gain. Ideas that failed, such as null-move pruning, late-move reductions and Texel-tuned tables, were rejected and documented.
+
+Final engine (v11) against the starter kit's strength-limited Stockfish opponents:
+
+| Opponent | Score |
+|---|---|
+| Stockfish limited to 1500 | 58.6% (76 games) |
+| Stockfish limited to 2100 | 11.2% (80 games) |
+
+The match logs behind every accepted and rejected idea, with Elo estimates and confidence intervals, are in [`results/`](results/).
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `bot/bot.py` | The engine (v11). Entry point: `get_move(board, time_limit) -> chess.Move` |
+| `bot/README.md` | One-page description of the approach |
+| `versions/` | Every tagged version (`v0_safe.py` … `v11.py`) and every candidate that was tested (`cand_*.py`) |
+| `tools/` | Match runner (`match.py`), statistics (`stats.py`, pentanomial Elo / GSPRT), stress and compliance tests, benchmarks, Texel tuner |
+| `results/` | Summaries of every match and benchmark |
+| `docs/` | Plan, design decisions, progress log, a plain-language explanation of the engine, and notes on the specification |
+
+Git tags `v0-safe`, `v1` … `v11` and `FINAL` mark each accepted version.
+
+## Large files (in the Releases)
+
+Some files are too large for the repository or are build outputs. They are attached to the [**FINAL release**](../../releases/tag/FINAL):
+
+- `ChessBot_raw_results.tar.gz`: the raw per-game logs of every match (`results/raw/*.jsonl`)
+- `ChessBot_v*.zip`: the packaged bot for each version
+
+## Running it
+
+Requires Python 3.11.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+
+Use the engine from Python:
+
+```python
+import chess
+from bot.bot import get_move
+
+board = chess.Board()
+print(get_move(board, 0.5))   # best move found within 0.5 s
+```
+
+The match runner and test tools use the league's starter kit (its referee and validation code). It is not included here. Clone it into `starter-kit/` first:
+
+```powershell
+git clone https://github.com/amritas191106/chessbot-league-starter-kit starter-kit
+.venv\Scripts\python tools\match.py versions\v11.py versions\v10.py --games 200 --time 0.25 --sprt
+```
+
+Stockfish (used only as a practice opponent) goes in `tools/ext/` and is not included either.
+
+## Credits
+
+- Pankaj Gurjar: author.
+- The problem statement PDF in this repository belongs to the Chessbot League 2026 organisers (Quant Club, IIT Bombay).
