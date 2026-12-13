@@ -1,7 +1,7 @@
 # Chessbot League 2026: the specification, explained
 
 Sources, all read in full:
-- `chessbot_league_2026_problem_statement .pdf` in our ChessBot folder (note the **space before `.pdf`**). It is byte-identical to `starter-kit/problem_statement.pdf`.
+- `chessbot_league_2026_problem_statement.pdf` in our ChessBot folder. It is byte-identical to `starter-kit/problem_statement.pdf`.
 - Every file of the starter kit, commit `ec76d42` (4 Dec 2026).
 - The Learning Resources page is a Notion site that needs JavaScript. Our tools could not render it, so open it yourself if you want it: <https://amethyst-dust-e71.notion.site/Chessbot-League-2026-Learning-Resources-42b51d1e193d81aaafc8fa837ea8b0de>. It is beginner material, not rules.
 
