@@ -108,7 +108,7 @@ def test_respects_the_time_limit(time_limit):
     move = get_move(board, time_limit)
     elapsed = time.perf_counter() - start
     assert_legal(board, move)
-    # The engine budgets at most 80% of the limit (and keeps >= 100 ms in reserve), so the full limit is a safe bound.
+    # The engine budgets at most 80% of the limit (less for short limits), so the full limit is a safe bound.
     assert elapsed < time_limit, f"took {elapsed:.3f} s for a {time_limit} s limit"
 
 
