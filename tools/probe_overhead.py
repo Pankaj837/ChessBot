@@ -5,11 +5,10 @@ The referee measures request->answer wall time. The difference is the overhead w
 and we check how it grows with the length of the move history (the worker replays every move).
 Usage: python tools/probe_overhead.py   (run with the .venv interpreter)
 """
-import sys, time, statistics
+import sys, statistics
 from pathlib import Path
 KIT = Path(__file__).resolve().parents[1] / "starter-kit"
 sys.path.insert(0, str(KIT))
-import chess
 from core.bot_runner import BotProcess
 from core.positions import start_board
 

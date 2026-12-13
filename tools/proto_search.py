@@ -8,7 +8,6 @@ and compares full legal generation vs staged (TT move, then captures, then rest)
 import sys
 import time
 
-import chess
 
 sys.path.insert(0, __file__.rsplit("\\", 1)[0].rsplit("/", 1)[0])
 from bench_primitives import make_positions  # noqa: E402

@@ -14,7 +14,6 @@ Writes the tuned MG/EG tables (ints) as Python source to paste into bot.py.
 import argparse
 import glob
 import importlib.util
-import sys
 import time
 
 import chess

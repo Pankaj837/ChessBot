@@ -11,7 +11,6 @@ Output format per line: FEN;result
 import argparse
 import importlib.util
 import random
-import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path

@@ -1,10 +1,9 @@
 """Worst-case memory probe: think for long on several positions so the transposition table
 fills up to its cap, then print the table size and the process's peak memory (Linux VmHWM).
     python tools/mem_fill.py bot.py [seconds_per_move] [moves]"""
-import importlib.util, sys, time
+import importlib.util, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import chess
 from bench_primitives import make_positions
 path = sys.argv[1]; secs = float(sys.argv[2]) if len(sys.argv) > 2 else 3.0; n = int(sys.argv[3]) if len(sys.argv) > 3 else 20
 spec = importlib.util.spec_from_file_location("bot", path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)

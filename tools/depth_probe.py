@@ -1,10 +1,9 @@
 """Single-process depth/speed probe: run get_move of one or more bot files on the same
 positions at a given time limit; print avg depth, nodes/s and avg time. No parallel load.
     python tools/depth_probe.py --time 0.25 versions/a.py versions/b.py"""
-import argparse, importlib.util, random, sys, time
+import argparse, importlib.util, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import chess
 from bench_primitives import make_positions
 
 ap = argparse.ArgumentParser(); ap.add_argument("bots", nargs="+"); ap.add_argument("--time", type=float, default=0.25)

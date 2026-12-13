@@ -121,7 +121,7 @@ def main():
 
     def material_popcount(b):
         for _ in range(10):
-            w, k = b.occupied_co[True], 0
+            w, k = b.occupied_co[True], 0  # noqa: F841 (the read is part of what is timed)
             for pt, v in ((1, 100), (2, 300), (3, 300), (4, 500), (5, 900)):
                 bb = b.pieces_mask(pt, True); k += v * bb.bit_count()
                 bb = b.pieces_mask(pt, False); k -= v * bb.bit_count()
