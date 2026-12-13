@@ -1,5 +1,11 @@
 # ChessBot
 
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![python-chess](https://img.shields.io/badge/python--chess-1.11-black)
+![Search](https://img.shields.io/badge/Search-alpha--beta%20%2B%20PVS-6f42c1)
+![Testing](https://img.shields.io/badge/Testing-SPRT%20A%2FB-0b7285)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 A chess engine in pure Python, built on [python-chess](https://python-chess.readthedocs.io/), that plays under a strict per-move time limit (0.25–1 s) and keeps working when the rules of chess are changed (Chess960, three-check, king of the hill, antichess, crazyhouse and other variants).
 
 > **Note:** This is a personal project. I built it while preparing for the Quant Club (IIT Bombay) *Chessbot League 2026*, but I am no longer taking part in the league, and this repository is **not** a submission to it. It is published as a record of the engine and of the testing process behind it.
@@ -76,4 +82,8 @@ Stockfish (used only as a practice opponent) goes in `tools/ext/` and is not inc
 ## Credits
 
 - Pankaj Gurjar: author.
-- The problem statement PDF in this repository belongs to the Chessbot League 2026 organisers (Quant Club, IIT Bombay).
+- The problem statement PDF ([`chessbot_league_2026_problem_statement.pdf`](chessbot_league_2026_problem_statement.pdf)) belongs to the Chessbot League 2026 organisers (Quant Club, IIT Bombay).
+
+## License
+
+Code and documentation: [MIT](LICENSE). The problem statement PDF is the organisers' and is not covered by this license.
