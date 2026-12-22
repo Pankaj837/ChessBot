@@ -21,14 +21,19 @@ A chess engine in pure Python, built on [python-chess](https://python-chess.read
 
 ## Strength
 
-Every change was kept only if A/B matches (SPRT, random Chess960 start positions played with both colours, real time limits) showed a gain. Ideas that failed, such as null-move pruning, late-move reductions and Texel-tuned tables, were rejected and documented.
+Every change was kept only if A/B matches (SPRT, random Chess960 start positions played with both colours, real time limits) showed a gain. Ideas that failed, such as null-move pruning, late-move reductions and Texel-tuned tables, were rejected; their match logs are kept.
 
 Final engine (v11) against the starter kit's strength-limited Stockfish opponents:
 
-| Opponent | Score |
-|---|---|
-| Stockfish limited to 1500 | 58.6% (76 games) |
-| Stockfish limited to 2100 | 11.2% (80 games) |
+| Opponent (0.25 s per move) | Score | 95% interval |
+|---|---|---|
+| Stockfish limited to 1500, idle laptop | 58.6% (76 games) | 48-69% |
+| Stockfish limited to 1500, earlier run | 38.8% (80 games) | 29-49% |
+| Stockfish limited to 2100, idle laptop | 11.2% (80 games) | 5-17% |
+
+So the engine is roughly level with Stockfish's 1500 setting, and the result depends on how much processor time it gets:
+the earlier run searched about 12% fewer positions per second. The idle run had 80 games, but Stockfish failed to load in
+four, which are not counted. These settings are not the same scale as human ratings.
 
 The match logs behind every accepted and rejected idea, with Elo estimates and confidence intervals, are in [`results/`](results/).
 
@@ -41,7 +46,7 @@ The match logs behind every accepted and rejected idea, with Elo estimates and c
 | `versions/` | Every tagged version (`v0_safe.py` … `v11.py`) and every candidate that was tested (`cand_*.py`) |
 | `tools/` | Match runner (`match.py`), statistics (`stats.py`, pentanomial Elo / GSPRT), stress and compliance tests, benchmarks, Texel tuner |
 | `results/` | Summaries of every match and benchmark |
-| `docs/` | Plan, design decisions, progress log, a plain-language explanation of the engine, and notes on the specification |
+| `docs/` | A plain-language explanation of the engine, notes on the specification, and how to adapt the engine |
 | `tests/` | Fast `pytest` checks of `get_move` (legal moves in standard chess, Chess960 and every python-chess variant, mate in one, checkmate / stalemate, time limits) |
 
 Git tags `v0-safe`, `v1` … `v11` and `FINAL` mark each accepted version (`release-candidate` marks the release-verified v10 commit that preceded v11).
