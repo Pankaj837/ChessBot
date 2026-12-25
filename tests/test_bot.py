@@ -1,4 +1,4 @@
-"""Fast checks of the engine's public API, ``bot.bot.get_move(board, time_limit)``.
+"""Fast checks of the engine, almost all through its public API, ``bot.bot.get_move(board, time_limit)``.
 
 These tests only call the engine; they never change how it plays. Short time limits keep the whole file to well
 under a minute.
@@ -176,3 +176,34 @@ def test_three_check_delivers_the_winning_check():
     move = get_move(board, 0.5)
     board.push(move)
     assert board.is_variant_win() or board.is_checkmate()
+
+
+def test_a_failed_aspiration_search_cut_short_keeps_the_last_proven_move():
+    """Below the aspiration window a score is only an upper bound: a higher bound must not replace the move to play."""
+    from bot.bot import INF, OutOfTime, Searcher
+
+    board = chess.Board()
+    moves = list(board.legal_moves)
+
+    def scripted(bounds):
+        searcher = Searcher()
+        replies = iter(bounds)
+
+        def negamax(b, depth, alpha, beta, ply):
+            for bound in replies:
+                return -bound
+            raise OutOfTime  # the deadline passes during the next move
+
+        searcher.negamax = negamax
+        searcher.partial_best = None
+        return searcher
+
+    searcher = scripted([20, 35])  # both moves fail low against the window (40, 130)
+    with pytest.raises(OutOfTime):
+        searcher.search_root(board, moves, 5, moves[0], 40, 130)
+    assert searcher.partial_best is None  # think() then keeps the previous iteration's move
+
+    searcher = scripted([20])  # a full window: the first move's score is real
+    with pytest.raises(OutOfTime):
+        searcher.search_root(board, moves, 5, moves[0], -INF, INF)
+    assert searcher.partial_best is not None

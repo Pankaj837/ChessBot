@@ -848,7 +848,8 @@ class Searcher:
                 board.pop()
             if score > best:
                 best, best_move = score, move
-                self.partial_best = move        # usable even if this iteration is cut short
+                if score > window_low:          # proven at least this good: usable if the iteration is cut short
+                    self.partial_best = move    # (below the window a score is only an upper bound)
                 alpha = max(alpha, score)
         bound = EXACT if window_low < best < window_high else (LOWER if best >= window_high else UPPER)
         self.table[root_key] = (depth, to_table_score(best, 0), bound, pack_move(best_move))

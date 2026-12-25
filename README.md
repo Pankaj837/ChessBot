@@ -51,7 +51,7 @@ The match logs behind every accepted and rejected idea, with Elo estimates and c
 
 Git tags `v0-safe`, `v1` … `v11` and `FINAL` mark each accepted version (`release-candidate` marks the release-verified v10 commit that preceded v11).
 
-v12 is v11 with two rule fixes: a checkmate on ply 200 or on the 100th half-move now scores as a mate, not a draw (from a FEN past move 100 every line used to score 0), and the transposition table is cleared when the rule set changes between calls. Otherwise it searches the same tree as v11 (same move and node count on 330 random positions across all rule sets), so the v11 results above still apply.
+v12 is v11 with two rule fixes and one time-out fix: a checkmate on ply 200 or on the 100th half-move now scores as a mate, not a draw (from a FEN past move 100 every line used to score 0), and the transposition table is cleared when the rule set changes between calls. If time runs out in an aspiration search that failed low, it now keeps the previous depth's move instead of a move that only had a higher upper bound. Otherwise it searches the same tree as v11 (same move and node count on 330 random positions across all rule sets), so the v11 results above still apply.
 
 ## Large files (in the Releases)
 

@@ -6,7 +6,7 @@ This explains every part of `bot/bot.py` in plain language, why it is there, and
 ---
 
 ## 0. The one-paragraph answer
-> "Our bot is an alpha-beta search engine. Every move, it searches 1, 2, 3... moves deep (iterative deepening) until a safe deadline, using python-chess for all the rules. At the end of each line it keeps searching captures only (quiescence) so it never evaluates a position in the middle of an exchange. A transposition table remembers positions it has already searched, and good move ordering (hash move, captures by value, killer moves, history) makes alpha-beta cut most of the tree. Near the leaves we prune moves that cannot matter (futility pruning), and in quiescence we skip captures that obviously lose material. Positions are scored by a tapered evaluation: material plus piece-square bonuses from our own formulas, pawn structure, bishop pair, rook files, mobility and a mop-up term, blended between middlegame and endgame. Safety comes first: a hard deadline with a large reserve, a legal fallback move, and try/except around everything, so it can never time out, crash or play an illegal move."
+> "Our bot is an alpha-beta search engine. Every move, it searches 1, 2, 3... moves deep (iterative deepening) until a safe deadline, using python-chess for all the rules. At the end of each line it keeps searching captures only (quiescence) so it never evaluates a position in the middle of an exchange. A transposition table remembers positions it has already searched, and good move ordering (hash move, captures by value, killer moves, history) makes alpha-beta cut most of the tree. Near the leaves we prune moves that cannot matter (futility pruning), and in quiescence we skip captures that obviously lose material. Positions are scored by a tapered evaluation: material plus piece-square bonuses from our own formulas, pawn structure, bishop pair, rook files, mobility and a mop-up term, blended between middlegame and endgame. Safety comes first: a hard deadline with a large reserve, a legal fallback move, and try/except around everything, so it is built never to time out, crash or play an illegal move."
 
 ---
 
@@ -21,7 +21,7 @@ This explains every part of `bot/bot.py` in plain language, why it is there, and
 - **Final check:** we only return the search's move if it is in the legal list.
 - **`gc.disable()`**: Python's garbage collector can pause for tens of milliseconds at random moments; our code creates no reference cycles worth collecting, so we switch it off.
 
-**Viva question:** *"How do you guarantee you never time out?"* The search checks the clock at **every node** (about 0.1 µs per check), raises `OutOfTime` when the deadline passes, and we return the best move found so far. The deadline itself keeps ≥150 ms before the kill point.
+**Viva question:** *"How do you guarantee you never time out?"* The search checks the clock at **every node** (about 0.1 µs per check), raises `OutOfTime` when the deadline passes, and we return the best move found so far. The deadline itself keeps ≥150 ms before the kill point. This is a large margin, not a hard guarantee: in the A/B match logs, run five games at a time, v11 still lost 11 of 4,089 games on time when the machine was busy.
 
 ## 2. Rules are never hard-coded
 - Moves come only from `board.legal_moves` / `board.generate_legal_captures()`; check from `board.is_check()`; game end from `board.outcome()` and `board.is_variant_end()`.
