@@ -483,6 +483,7 @@ class Searcher:
         self.killers = [[None, None] for _ in range(MAX_PLY + 2)]   # quiet cutoff moves per ply
         self.history = [0] * (2 * 64 * 64)    # quiet-move success scores: [side][from][to]
         self.ply_cap = GAME_PLY_CAP  # no cap if the game started past it (a FEN with a high move number)
+        self.rules = None           # board class of the last search: the table is only valid for one rule set
 
     # -- move ordering scores (lower sorts first)
     def capture_order(self, board, move):
@@ -870,8 +871,9 @@ class Searcher:
         # Game-end detection: is_variant_end() at every node, outcome() when no move is left.
         # Only if a rule variant redefines outcome() itself do we ask outcome() at every node.
         self.paranoid = type(board).outcome is not chess.Board.outcome
-        if len(self.table) > TT_MAX_ENTRIES:
-            self.table.clear()
+        if len(self.table) > TT_MAX_ENTRIES or type(board) is not self.rules:
+            self.table.clear()      # scores and moves stored under other rules are wrong here
+        self.rules = type(board)
         self.ply_cap = GAME_PLY_CAP if board.ply() < GAME_PLY_CAP else INF
         self.history = [value >> 2 for value in self.history]   # old knowledge fades
         self.killers = [[None, None] for _ in range(MAX_PLY + 2)]
