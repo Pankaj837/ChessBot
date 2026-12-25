@@ -59,7 +59,7 @@ In null-window nodes near the leaves (not in check):
 - The margins were tuned by A/B tests: looser (120; 180/360) −46, our first values (90; 140/280) −40, even tighter (55; 85/170) −23 vs the final ones.
 
 ### 3.7 Draws inside the search
-A position counts as a draw if the game is at ply 200 (the league's cap), the 50-move counter reached 100, material is insufficient, or the position **already occurred** since the last capture or pawn move (we keep our own list of position keys; a repeat means the opponent can force a draw). Mate scores are `MATE − ply`, so a faster mate scores higher and the bot converts quickly, which matters with the 200-ply cap.
+A position counts as a draw if the game is at ply 200 (the league's cap; ignored if the game started past it) or the 50-move counter reached 100 and the side to move is not checkmated (the referee checks mate first), if material is insufficient, or the position **already occurred** since the last capture or pawn move (we keep our own list of position keys; a repeat means the opponent can force a draw). Mate scores are `MATE − ply`, so a faster mate scores higher and the bot converts quickly, which matters with the 200-ply cap.
 
 ## 4. Evaluation (`evaluate`)
 - **Tapered:** every piece has a middlegame and an endgame value; the game phase (knights and bishops count 1, rooks 2, queens 4, so 24 = full board) blends the two.
