@@ -11,7 +11,8 @@ How a move is chosen (big picture):
   3. Searcher.negamax() is an alpha-beta search (principal variation search) with
      a transposition table, hash move first, MVV-LVA captures, killer moves and
      the history heuristic, plus reverse-futility and futility pruning near the
-     leaves. Repetitions, the 50-move rule and the league's 200-ply cap are draws.
+     leaves. Repetitions, the 50-move rule and the league's 200-ply cap are draws
+     (a checkmate delivered on that last move still counts, as the referee checks it first).
   4. Searcher.quiesce() keeps searching captures/promotions at the horizon, with
      delta pruning and skipping obviously losing captures.
   5. evaluate() is a tapered middlegame/endgame score: material + our own
@@ -481,6 +482,7 @@ class Searcher:
         self.keys = []              # history_keys + the current search path
         self.killers = [[None, None] for _ in range(MAX_PLY + 2)]   # quiet cutoff moves per ply
         self.history = [0] * (2 * 64 * 64)    # quiet-move success scores: [side][from][to]
+        self.ply_cap = GAME_PLY_CAP  # no cap if the game started past it (a FEN with a high move number)
 
     # -- move ordering scores (lower sorts first)
     def capture_order(self, board, move):
@@ -579,8 +581,8 @@ class Searcher:
 
     def is_drawn(self, board, key):
         """Draw rules checked before the side to move plays (not at the root)."""
-        if board.ply() >= GAME_PLY_CAP or board.halfmove_clock >= 100:
-            return True
+        if board.ply() >= self.ply_cap or board.halfmove_clock >= 100:
+            return not board.is_checkmate()     # the referee checks for mate first
         if board.is_insufficient_material():
             return True
         # a repetition of any position since the last irreversible move: treat as a draw
@@ -870,6 +872,7 @@ class Searcher:
         self.paranoid = type(board).outcome is not chess.Board.outcome
         if len(self.table) > TT_MAX_ENTRIES:
             self.table.clear()
+        self.ply_cap = GAME_PLY_CAP if board.ply() < GAME_PLY_CAP else INF
         self.history = [value >> 2 for value in self.history]   # old knowledge fades
         self.killers = [[None, None] for _ in range(MAX_PLY + 2)]
         self.collect_history(board)

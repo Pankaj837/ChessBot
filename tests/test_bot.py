@@ -69,6 +69,9 @@ def test_short_self_play_game_is_legal():
     [
         ("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", "d1d8"),  # back-rank mate
         ("r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", "h5f7"),  # scholar's mate
+        ("3r2k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 100", "d8d1"),  # mate on ply 200, the league's cap
+        ("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 99 80", "d1d8"),  # mate on the 100th half-move (50-move rule)
+        ("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 120", "d1d8"),  # a FEN already past the 200-ply cap
     ],
 )
 def test_finds_mate_in_one(fen, mate):
