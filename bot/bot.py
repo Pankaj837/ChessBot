@@ -1,6 +1,6 @@
 """
 ChessBot - our entry for the Chessbot League 2026 (Quant Club, IIT Bombay).
-Author: Pankaj Gurjar (24B0328). Version: v11.
+Author: Pankaj Gurjar (24B0328). Version: v12.
 
 How a move is chosen (big picture):
   1. get_move() starts a stopwatch, keeps a legal fallback move ready, and sets a
