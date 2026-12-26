@@ -77,7 +77,7 @@ When the board is a rule variant, `variant_eval` adjusts the score toward that v
 ### 4.2 Fast game-end detection for variants
 For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and `board.outcome()` only when no legal move is left, unless the variant class redefines `outcome()` itself, in which case we ask `outcome()` at every node. This is equivalent for every python-chess variant and about 40% faster (+66 to +122 Elo under variants).
 
-## 5. What we tried that did NOT help (honesty matters in a viva)
+## 5. What we tried that did NOT help
 | Idea | Result | Why we think it failed |
 |---|---|---|
 | Null-move pruning + late-move reductions + check extension | −24 Elo @0.25 s | depth 2–3 is too shallow for them; the check extension grows the tree |
