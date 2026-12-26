@@ -71,9 +71,9 @@ Keep only what passes (or what clearly fixes a bug).
 .venv/Scripts/python.exe tools/stress.py bot/bot.py --time 1.0 --batches 30 --variants
 bash tools/build_zip.sh finals --round 3 --variant NAME     # official make_submission + validate at 1 s under the new rules
 ```
-Also run the WSL arena mimic (1 core, 256 MB):
+Also run the WSL arena mimic (1 core, 256 MB), from the repo folder (WSL starts in the current folder):
 ```bash
-wsl -d Ubuntu --cd /mnt/c/Users/panka/Desktop/ChessBot -- bash -c 'systemd-run --user --scope -q -p MemoryMax=256M -p CPUQuota=100% taskset -c 0 $HOME/cbvenv/bin/python tools/stress.py bot/bot.py --time 1.0 --batches 10 --variants --tag finals_wsl'
+wsl -d Ubuntu -- bash -c 'systemd-run --user --scope -q -p MemoryMax=256M -p CPUQuota=100% taskset -c 0 $HOME/cbvenv/bin/python tools/stress.py bot/bot.py --time 1.0 --batches 10 --variants --tag finals_wsl'
 ```
 
 ## Hour 20–24: submit
