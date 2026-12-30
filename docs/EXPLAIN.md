@@ -25,7 +25,7 @@ This explains every part of `bot/bot.py` in plain language, why it is there, and
 
 ## 2. Rules are never hard-coded
 - Moves come only from `board.legal_moves` / `board.generate_legal_captures()`; check from `board.is_check()`; game end from `board.outcome()` and `board.is_variant_end()`.
-- **Strict-rules mode:** if the board is not a plain `chess.Board` (i.e. a rule variant), every node asks `board.outcome()` whether the game is over, and shortcuts that assume normal chess (hash-move legality shortcut, pruning) are switched off. This is why the bot plays legally under all 8 variants in `validate.py` step 6.
+- **Strict-rules mode:** if the board is not a plain `chess.Board` (i.e. a rule variant), every node asks the board whether the game is over (section 4.2 says how), and shortcuts that assume normal chess (hash-move legality shortcut, pruning) are switched off. This is why the bot plays legally under all 8 variants in `validate.py` step 6.
 - The position key is `hash(board._transposition_key())`, the board's own definition of "same position", which automatically includes variant state (three-check counters, crazyhouse pockets).
 
 ## 3. Search
@@ -68,7 +68,7 @@ A position counts as a draw if the game is at ply 200 (the league's cap; ignored
 - **Pawn structure** [v3: +25 Elo together with the next three]: doubled and isolated pawns are penalised; passed pawns (no enemy pawn in front on the same or neighbouring files) get a bonus growing with their rank, much bigger in the endgame. Cached by the two pawn bitboards, since pawn structures repeat a lot during a search.
 - **Bishop pair** bonus; **rooks** on open (no pawns) or half-open (no own pawns) files.
 - **Mop-up**: with a big material lead, few pieces left and no enemy pawns, a bonus for pushing the losing king to the edge and bringing our king closer, so the bot actually mates before ply 200.
-- **King support of passed pawns** [v10: +19 Elo]: in the endgame, for each passed pawn, a bonus that grows with the pawn's rank when the enemy king is far from the square in front of it (it can't stop the pawn) and our own king is close (it escorts the pawn).
+- **King support of passed pawns** [v10: +19 Elo over all games, +13 in fresh games, where the interval includes zero]: in the endgame, for each passed pawn, a bonus that grows with the pawn's rank when the enemy king is far from the square in front of it (it can't stop the pawn) and our own king is close (it escorts the pawn).
 - **Mobility** [v5: +30 Elo]: for each knight, bishop, rook and queen, the number of squares it attacks that aren't occupied by our own pieces (`board.attacks_mask`), minus a typical count so material stays calibrated.
 
 ### 4.1 Variant profiles (finals readiness)
@@ -117,9 +117,9 @@ For variant boards we call `board.is_variant_end()` at every node (< 1 µs) and 
 | v7 | same evaluation, computed 18% faster (direct attack-table lookups) | identical play, +7% nodes/s |
 | v8 | tighter futility margins (reverse futility 70/ply; futility 110/220) | +40, confirmed +29 @0.25 s; neutral @0.5 s |
 | v9 | aspiration windows at the root (±45 cp, full re-search on failure) | **+33 [+15, +50]** (1,131 games), +32 @0.5 s |
-| v10 | king support of passed pawns in the endgame | **+19 [+4, +33]** (1,600 games), +10 @0.5 s |
+| v10 | king support of passed pawns in the endgame | **+19 [+4, +33]** (1,600 games, including the 1,000 that selected the change, so optimistic); fresh games only: +13 [−11, +36] @0.25 s (600), +10 [−18, +37] @0.5 s (400) |
 | **v11** | same search tree, ~1.4x faster: packed eval, lazy legality, check test without playing the move, quiescence loop | **+73 [+48, +99]** (600, fresh) @0.25 s, **+43 [+13, +73]** @0.5 s; v11 itself +69 [+37, +103] (348) |
-| **v10 absolute** | | **51% vs kit stockfish1500, 10.6% vs stockfish2100 (80 games each; v8: 62.5% / 8.3% in 60 games) ≈1600–1700 on that scale; 100% vs house level 2** |
+| **v10 absolute** | | **51% vs kit stockfish1500, 10.6% vs stockfish2100 (80 games each; v8: 62.5% / 8.3% in 60 games); 100% vs house level 2** |
 | **v5 absolute** | | **74% vs Stockfish-1320, 56% vs Stockfish-1500** (60 games each) |
 
 ## 7. How we tested

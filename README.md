@@ -53,6 +53,10 @@ Git tags `v0-safe`, `v1` … `v11` and `FINAL` mark each accepted version (`rele
 
 v12 is v11 with two rule fixes and one time-out fix: a checkmate on ply 200 or on the 100th half-move now scores as a mate, not a draw (from a FEN past move 100 every line used to score 0), and the transposition table is cleared when the rule set changes between calls. If time runs out in an aspiration search that failed low, it now keeps the previous depth's move instead of a move that only had a higher upper bound. Otherwise it searches the same tree as v11 (same move and node count on 330 random positions across all rule sets), so the v11 results above still apply.
 
+### Known issue
+
+Futility pruning skips quiet moves that look hopeless, but the score a node then stores in the transposition table covers only the moves it did search, so a stored upper bound can be too low. The fix is to raise the node's best score to at least the static evaluation plus the margin whenever a move is skipped. In 448 test searches at depth 4 the fix changed the score or the move in 4. It is not applied here, because it would change the search tree and the match results above belong to this exact engine.
+
 ## Large files (in the Releases)
 
 Some files are too large for the repository or are build outputs. They are attached to the [**FINAL release**](https://github.com/Pankaj837/ChessBot/releases/tag/FINAL):
